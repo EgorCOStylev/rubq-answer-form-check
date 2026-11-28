@@ -5,6 +5,18 @@ manual label is set blind; unhide it only after all 100 rows are filled.
 Fill `my_correct` with 1 (correct), 0 (wrong) or ? (cannot decide), and add a
 comment for every ? and every disagreement.
 
+Fixes 27.11.2026 (review Borisov):
+1. q_kind is taken from match.py (question type by the gold answer datatype),
+   not from a local copy reading answer_type. With the local copy all rows got
+   kind=entity and dates/numbers were compared as text.
+2. refs are built per spec: gold_strings(q) (label + wd_names.ru + wd_names.en
+   + wp_names) + answer_text. Previously wd_names.en was missing and English
+   answers (Nicaragua, WELLINGTON) were rejected.
+
+Note: this script only generates the annotation table. The recount after the
+fixes lives in notebooks/step_match_192_recheck.ipynb and does not call this
+script.
+
 Needs pymorphy3, openpyxl and RuBQ (RUBQ_JSON or the default path in sp_common).
 Run on Kaggle where all dependencies are present.
 """
@@ -14,6 +26,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from match import q_kind, gold_strings   # тип вопроса и эталоны по спецификации
 from match_192 import correct_v2
 from sp_common import load_rubq
 
@@ -25,20 +38,15 @@ COLS = [("uid", 7), ("kind", 8), ("question", 50), ("answer_text", 22),
         ("my_correct", 11), ("comment", 40)]
 
 
-def q_kind(q):
-    t = q.get("answer_type", "entity")
-    return "number" if t == "number" else "date" if t == "date" else "entity"
-
-
 def ru_names(q, limit=12):
     out = []
     for a in q["answers"]:
         out += [a.get("label") or a["value"]] + a["wd_names"]["ru"] + a.get("wp_names", [])
-    return " | ".join(list(dict.fromkeys(s for s in out if s))[:limit])
+    return " | ".join(list(dict.fromkeys(s for s in out if s)[:limit]))
 
 
 def refs_of(q):
-    refs = ru_names(q).split(" | ")
+    refs = gold_strings(q)          # label + wd_names.ru + wd_names.en + wp_names
     at = q.get("answer_text", "").strip()
     if at and at not in refs and at.lower() != "none":
         refs.append(at)
