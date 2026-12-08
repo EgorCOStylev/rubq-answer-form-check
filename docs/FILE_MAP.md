@@ -64,7 +64,7 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Tests | `tests/test_main_checks.py` |
 | Results | `results/main/checks.json`, `results/main/checks_lemma_free.json`, `results/main/review_top50_qa.csv` |
 
-## Main run, stage B: H3, secondary metrics, cost axis
+## Main run, stage B: H3, secondary metrics, cost axis (historical v1)
 
 | Kind | Files |
 |---|---|
@@ -82,13 +82,50 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Code | `src/stability_k9.py` (amendment of 2026-10-09 in `src/analysis_plan.md`) |
 | Results | `results/main/stability_k9.json` |
 
+## Matching-rule development and historical manual checks
+
+| Kind | Files |
+|---|---|
+| Notebooks | `notebooks/step_match_192_check.ipynb`, `notebooks/step_match_192_recheck.ipynb` (corrected harness; moved from repository root) |
+| Code | `src/freeze_subsets.py`, `src/manual_check_table.py`, `src/manual_check_table_192.py`, `src/match_192.py`, `src/test_match_192.py` |
+| Notes | `src/match_192.md` (development history and fresh validation), `docs/annotation_guidelines.md` (prospective criteria) |
+| Data | `data/subsets/manual_check_uids.json`, `data/subsets/manual_check_192_uids.json` |
+| Results | `results/manual_check_200.xlsx`, `results/manual_check_192_100.xlsx`, `results/recheck_27_11.xlsx`, `results/match_qkind_fix_27_11.json` |
+
+The earlier manual checks are development evidence; the fresh validation below is the primary estimate of rule disagreement.
+
+## Official main-run recount (v2 strict)
+
+| Kind | Files |
+|---|---|
+| Notebook | `notebooks/step_main_results_v2.ipynb` |
+| Notes | `src/main_results_v2.md` |
+| Inputs | `data/main/generations_main.jsonl`, `results/main/nli_qa.jsonl` (unchanged) |
+| Results | `results/main_v2/h3.json`, `results/main_v2/secondary.json`, `results/main_v2/cost_axis.json`, `results/main_v2/sensitivity.json` |
+| Labels and provenance | `results/main_v2/labels_match192_main.jsonl`, `results/main_v2/manifest.json`, `results/main_v2/pip-freeze.txt` |
+
+## Fresh blind validation (6–7 December 2026)
+
+| Kind | Files |
+|---|---|
+| Notebooks | `notebooks/step_match_v2_blind_100.ipynb`, `notebooks/step_match_v2_blind_100_evaluation.ipynb` |
+| Frozen subset | `data/subsets/blind_100_uids.json` |
+| Original input | `results/blind_100/blind_100_original.zip` (unlabelled table, UID list, protocol and manifest) |
+| Manual labels | `results/blind_100/manual_first.xlsx`, `results/blind_100/manual_intermediate.xlsx`, `results/blind_100/manual_final.xlsx` |
+| Results | `results/blind_100/metrics.json`, `results/blind_100/comparison.xlsx`, `results/blind_100/all_labels.jsonl`, `results/blind_100/disagreements.jsonl`, `results/blind_100/uncertain.jsonl` |
+| Provenance | `results/blind_100/protocol.md`, `results/blind_100/manifest.json`, `results/blind_100/pip-freeze.txt` |
+
+## Frozen subsets for pending experiments
+
+`data/subsets/threshold_split.json` (960 calibration / 960 holdout), `data/subsets/config_a_check_uids.json` (500 questions). Procedures in `src/analysis_plan.md`; these files do not imply completed experiments.
+
 ## Tests
 
 `tests/test_core_signals.py` (self-consistency, NLI logic), `tests/test_gen_utils.py` (generation utilities), `tests/test_main_checks.py` (stage A), `tests/test_main_signals.py` (stage B). Run with `python -m unittest discover -s tests`. They need no GPU.
 
 ## Repository files
 
-`README.md`, `LICENSE` (code, MIT), `data/LICENSE` (data derived from RuBQ 2.0, CC BY-SA 4.0), `requirements.txt`, `.gitignore`.
+`README.md`, `docs/FILE_MAP.md`, `LICENSE` (code, MIT), `data/LICENSE` (data derived from RuBQ 2.0, CC BY-SA 4.0), `requirements.txt`, `.gitignore`.
 
 ## Naming note
 

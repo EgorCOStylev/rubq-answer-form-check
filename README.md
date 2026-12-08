@@ -2,7 +2,23 @@
 
 **TL;DR — negative result.** With a short-answer prompt, Qwen2.5-7B-Instruct (4-bit) almost never answers in an inflected or prepositional form. Lemmatized matching changes the correctness verdict for **2.2%** of answers and the self-consistency score for **1.7%** of questions. Both are below the 3% threshold fixed before the experiment, so by the pre-registered rule the premise is rejected.
 
-> Status on 7 October 2026: the main run and its analysis are finished. H3 is not established within ±0.03: the log-probability comparator reaches AUROC 0.825, self-consistency and semantic entropy 0.788 each (see "How to read this repository").
+> **Status on 8 December 2026:** the main run, the official recount using strict v2 matching, and the fresh blind validation are complete. H3 remains not established within ±0.03: the log-probability comparator reaches AUROC 0.830, self-consistency 0.792, and semantic entropy 0.800. The fresh manual validation shows 6/98 disagreements (6.12%) with strict v2 matching, with no observed false accepts among 55 manually incorrect answers. The original v1 results are retained for sensitivity analysis under the `main-results-v1` tag.
+
+## Current status (8 December 2026)
+
+The official recount on 1920 questions is complete. The primary correctness labels now use strict `correct_v2`, with the rule and corrected validation harness frozen at `8cd529b1334673b4a9e1f7282fe908929ab5002a`. The original v1 results remain available under `main-results-v1` and in `results/main/`. The generations, NLI verdicts, signal definitions and H3 margin of 0.03 are unchanged.
+
+| Signal | AUROC (v2 strict) | Difference from comparator, 95% paired bootstrap CI |
+|---|---:|---|
+| Sum of token log-probabilities | 0.830 | Reference |
+| Self-consistency | 0.792 | -0.038 [-0.048, -0.027] |
+| Semantic entropy | 0.800 | -0.030 [-0.044, -0.017] |
+
+H3 remains not established within ±0.03. Both intervals cross the non-inferiority boundary and lie below zero. The recount changes 56 labels relative to v1; 678 answers are correct and 1242 are incorrect under strict v2. See [main results v2](src/main_results_v2.md) and [outputs](results/main_v2/).
+
+A fresh blind validation of 100 previously unused questions from the main-run pool (seed 20261206) was completed on 7 December. Of 98 defined manual labels, strict v2 disagrees on 6 (6.12%, 95% Wilson CI [2.84%, 12.72%]), with 0/55 false accepts and 6/43 false rejects. The v1 and soft variants disagree on 10/98 and 6/98 respectively. Two uncertain labels are handled by sensitivity analysis. Manual annotation used AI consultation and selective external-source checks without viewing automatic labels; no independent second annotator was used. Earlier checks on 192 and 100 answers are development checks, including a non-blind revision of disagreements in the earlier 100. See [validation history](src/match_192.md), [metrics](results/blind_100/metrics.json) and [prospective annotation guidelines](docs/annotation_guidelines.md).
+
+### Stage history
 
 | Stage | Outcome | Files |
 |---|---|---|
@@ -12,11 +28,13 @@
 | LM-Polygraph calculator check | Calculator rejected for sample generation | `src/check_calculator.py`, `results/calculator_check.json` |
 | Main run | 1920 questions, greedy plus 10 samples at B, reproduces earlier stages | `src/main_generate.py`, `src/main_check.py`, `data/main/`, `results/main/` |
 | Checks before AUROC (stage A) | Semantic entropy finite on all 1920 questions, lemma and NLI diverge on 7.5% of pairs | `src/analyze_nli.py`, `src/main_checks.md`, `results/main/` |
-| Main analysis (stage B) | H3 not established within ±0.03: AUROC 0.825 against 0.788 and 0.788 | `src/main_results.py`, `src/main_results.md`, `results/main/h3.json` |
+| Main analysis (stage B, historical v1) | H3 not established within ±0.03: AUROC 0.825 against 0.788 and 0.788 | `src/main_results.py`, `src/main_results.md`, `results/main/h3.json` |
+| Official recount (v2) | H3 not established within ±0.03 | `src/main_results_v2.md`, `results/main_v2/` |
+| Fresh blind validation | Strict v2: 6/98 disagreements | `src/match_192.md`, `results/blind_100/` |
 
 ## How to read this repository
 
-The analysis of the main run was fixed in a plan ([src/analysis_plan.md](src/analysis_plan.md)) committed on 2026-10-05, before any AUROC or AURC was computed on the main-run data. Earlier stages (1 to 4 below) were run before the plan, and the plan discloses which of their results were known ([section 2](src/analysis_plan.md)). Amendments dated 2026-10-06 and 2026-10-07 are recorded in section 10 of the plan; departures found while running the checks are listed in [deviations](results/main/deviations.md). Stage A checks were committed (5bdbf71, 63e17eb) before the stage B analysis (ac016d9). State of the repository at the time of the results: tag [`main-results-v1`](../../releases/tag/main-results-v1).
+The analysis of the main run was fixed in a plan ([src/analysis_plan.md](src/analysis_plan.md)) committed on 2026-10-05, before any AUROC or AURC was computed on the main-run data. Earlier stages (1 to 4 below) were run before the plan, and the plan discloses which of their results were known ([section 2](src/analysis_plan.md)). Dated amendments through 2026-12-08 are recorded in section 10 of the plan; departures found while running the checks are listed in [deviations](results/main/deviations.md). Stage A checks were committed (5bdbf71, 63e17eb) before the stage B analysis (ac016d9). State of the repository at the time of the results: tag [`main-results-v1`](../../releases/tag/main-results-v1).
 
 1. **Does answer-form variation distort exact-match labels?** Little: strict and lemma labels differ on 2.2% of 300 questions [0.0; 5.6]. → [metrics](results/metrics.json)
 2. **Can the sampling signals be computed with the LM-Polygraph calculator?** Not as is: it forces a minimum of two tokens and zeroes one-token answers, so the samples of the main run are generated with our own code. → [check](results/calculator_check.json)
@@ -24,7 +42,10 @@ The analysis of the main run was fixed in a plan ([src/analysis_plan.md](src/ana
 4. **Do self-consistency and NLI grouping agree with lemma matching?** On stage 0a the `qa` input diverges from lemma matching on 8.5% of sample pairs, `bare` on 11.3%. → [notes](src/core_signals.md)
 5. **Main run.** 1920 questions, one greedy answer and 10 samples each. → [generation check](results/main_generation_check.json)
 6. **Checks before AUROC.** Semantic entropy is finite on all questions; lemma and NLI diverge on 7.5% of pairs. → [notes](src/main_checks.md)
-7. **H3: is sampling at least as good as log-probability?** Not established within ±0.03. AUROC 0.825 for the log-probability comparator against 0.788 for self-consistency and 0.788 for semantic entropy; paired differences −0.037 [−0.048; −0.026] and −0.037 [−0.050; −0.023] against a margin of 0.03. → [notes](src/main_results.md)
+7. **Historical v1 H3: is sampling at least as good as log-probability?** Not established within ±0.03. AUROC 0.825 for the log-probability comparator against 0.788 for self-consistency and 0.788 for semantic entropy; paired differences −0.037 [−0.048; −0.026] and −0.037 [−0.050; −0.023] against a margin of 0.03. → [notes](src/main_results.md)
+
+8. **Matching-rule development and validation.** Earlier checks, harness correction and fresh blind validation. → [history](src/match_192.md)
+9. **Official v2 recount.** Current primary H3 results and provenance. → [notes](src/main_results_v2.md)
 
 Notebooks, code and outputs for each step: [docs/FILE_MAP.md](docs/FILE_MAP.md).
 
@@ -177,7 +198,7 @@ The log-probability lists have the same length as the token lists in every row, 
 
 The checks before AUROC (stage A) and the H3 analysis (stage B) are described in [How to read this repository](#how-to-read-this-repository) and in `src/main_checks.md` and `src/main_results.md`.
 
-**Not done yet.** p(True), verbalized confidence, a second model and a run on translated data, which need separate GPU runs. Manual check of about 200 answers. The corrected number and date matching is computed as a sensitivity row; the frozen `match.py` stays primary.
+**Not done yet.** Abstention threshold calibration and holdout evaluation, configuration-A robustness check, measured inference costs, a second model and a run on translated data. p(True) and verbalized confidence remain separate extensions. The manual checks and official v2 recount are complete; see the current status above. The threshold selection criterion must be recorded before threshold computation.
 
 ## Reproduce
 
@@ -194,6 +215,12 @@ All generation runs on Kaggle (GPU T4, Internet on) and must be started with **S
 9. `notebooks/step_main_results.ipynb` (stage B, CPU): tests, then `src/main_results.py`. It writes the H3 comparisons, secondary metrics, cost axis and sensitivity rows to `results/main/` and the summary to `src/main_results.md`.
 10. `notebooks/step_stability_k9.ipynb` (CPU): tests, then `src/stability_k9.py`. It recomputes the H3 differences on the 20 subsets of 9 samples from the cost axis and writes `results/main/stability_k9.json` (amendment of 2026-10-09).
 
+11. `notebooks/step_match_192_check.ipynb` and `notebooks/step_match_192_recheck.ipynb`: historical development checks; preserve the original manual labels and the corrected-harness recount.
+12. `notebooks/step_main_results_v2.ipynb` (CPU, Internet on): official recount with pinned repository and RuBQ revisions, existing generations and NLI verdicts. Outputs in `results/main_v2/`.
+13. `notebooks/step_match_v2_blind_100.ipynb` and `notebooks/step_match_v2_blind_100_evaluation.ipynb` (CPU, Internet on): frozen sample and evaluation. For reproduction of the evaluation, attach the archived inputs from `results/blind_100/` using the notebook input names: `blind_100_original.zip` as `blind_100.zip.bin` (avoids automatic extraction), `manual_first.xlsx` as `blind_100.xlsx`, and `manual_final.xlsx` as `blind_100(2).xlsx`. Use the preserved archive rather than regenerating it for hash-checked evaluation.
+
+**Reproducing the fresh blind-100 validation (Kaggle, CPU, Internet On).** Use the frozen files from `results/blind_100/`. When attaching them as a private Kaggle Dataset, rename `blind_100_original.zip` to `blind_100.zip.bin`, `manual_first.xlsx` to `blind_100.xlsx`, and `manual_final.xlsx` to `blind_100(2).xlsx`. Preserve the file contents byte-for-byte; do not repackage or regenerate them. The evaluation notebook checks input SHA-256 hashes before computing the metrics. The historical `results/blind_100/protocol.md` retains the original input names and is preserved unchanged.
+
 Tests: `python -m unittest discover -s tests`. They run on CPU with stubs for the lemmatizer and the NLI model.
 
 ## Layout
@@ -203,8 +230,8 @@ src/         code and notes for all stages, plus analysis_plan.md (fixed 2026-10
 notebooks/   one notebook per stage, run on Kaggle
 tests/       unit tests (CPU, with stubs for the lemmatizer and the NLI model)
 data/        RuBQ-derived inputs and generations (CC BY-SA 4.0)
-results/     outputs of each stage; results/main/ holds the main run, stage A and stage B
-docs/        FILE_MAP.md: every file with its stage and role
+results/     historical main run (main/), official recount (main_v2/), fresh validation (blind_100/)
+docs/        FILE_MAP.md and prospective annotation guidelines
 ```
 
 Code comments are partly in Russian.
