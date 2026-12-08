@@ -1,0 +1,21 @@
+{
+  "repo_sha": "8cd529b1334673b4a9e1f7282fe908929ab5002a",
+  "rubq_sha": "fade3eae6a4807c35b19cfce20dfa805fc8c0cdf",
+  "seed": 20261206,
+  "n": 100,
+  "n_defined": 98,
+  "manual_sha": "cc4c230876eb58d74d155fda49e3ad669ae495b3650a7d1a13ed3b3d9d8c9fd3",
+  "finished_utc": "2026-12-07T11:55:57.914329+00:00",
+  "outputs": {
+    "manual_final.xlsx": "cc4c230876eb58d74d155fda49e3ad669ae495b3650a7d1a13ed3b3d9d8c9fd3",
+    "protocol.md": "574781b9806fe52125e077aee1542e1a585ec0eee8f837ebfa7c85dc2cb9f714",
+    "disagreements.jsonl": "bbbd374fb48fdc298d147d63b2dda814612cb992d1777790d0fa71ba821aa8b8",
+    "uncertain.jsonl": "e8c1f69e01a62004ba115efdd5e068bdf999844e31fb2bf05a05ea7b4d4c5574",
+    "metrics.json": "909fa0262c919c1cfbad261ff4cb927ad22fcb1c175d37b50328966fdd262ce7",
+    "all_labels.jsonl": "d4d09134242a263013a2bc320887cd43d6a273b5347b03452765ccf4c50218e5",
+    "pip-freeze.txt": "773cad80062a245f0e914028fca2f52092de0dd96218301d0fdd1385f8fea149",
+    "comparison.xlsx": "f8ae0e24dcad3ef9375683765a8a59d355b71cd732bffa0dc9837895353e5160",
+    "manual_first.xlsx": "8d3a289c86c4437965a6e471161d72cac2a3e5c2582bbeb25073acfe5281614b",
+    "blind_100_original.zip": "2b88fad6e8114f80a4eaf24c8535567dfa29b1037fe3dcd317ea996f1b5ab1d7"
+  }
+}
