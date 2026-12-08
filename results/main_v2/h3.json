@@ -1,0 +1,193 @@
+{
+ "params": {
+  "B": 10000,
+  "seed": 20261006,
+  "margin": 0.03
+ },
+ "semantic_entropy_undefined": 0,
+ "n": 1920,
+ "error_rate": 0.646875,
+ "auroc": {
+  "comparator": {
+   "auroc": 0.8302374132501105,
+   "ci95": [
+    0.8118994863242447,
+    0.8480573395686238
+   ],
+   "n": 1920
+  },
+  "mean_lp": {
+   "auroc": 0.8134580489171999,
+   "ci95": [
+    0.793566658488966,
+    0.8329147002865412
+   ],
+   "n": 1920
+  },
+  "sc": {
+   "auroc": 0.7924712258750991,
+   "ci95": [
+    0.7730553014736014,
+    0.8115405284158599
+   ],
+   "n": 1920
+  },
+  "se": {
+   "auroc": 0.7999610486464405,
+   "ci95": [
+    0.781161429435593,
+    0.8184707775172416
+   ],
+   "n": 1920
+  },
+  "se_w": {
+   "auroc": 0.7959940670438298,
+   "ci95": [
+    0.7766823594240908,
+    0.8145729044994688
+   ],
+   "n": 1920
+  },
+  "length": {
+   "auroc": 0.6328116464547143,
+   "ci95": [
+    0.6077744665229,
+    0.6569543171596829
+   ],
+   "n": 1920
+  },
+  "comparator_with_eos": {
+   "auroc": 0.8300260309045739,
+   "ci95": [
+    0.8118179464300782,
+    0.8479014283100162
+   ],
+   "n": 1920
+  }
+ },
+ "h3": {
+  "sc_minus_comparator": {
+   "auroc_a": 0.7924712258750991,
+   "auroc_b": 0.8302374132501105,
+   "diff": -0.03776618737501136,
+   "ci95": [
+    -0.04836836008597996,
+    -0.026990358215355194
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.046664769406991415,
+    -0.028698446469061775
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  },
+  "se_minus_comparator": {
+   "auroc_a": 0.7999610486464405,
+   "auroc_b": 0.8302374132501105,
+   "diff": -0.030276364603670003,
+   "ci95": [
+    -0.043669299489758034,
+    -0.017091310958893654
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.0413253153160705,
+    -0.019215263291308057
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  }
+ },
+ "h3_holds": false,
+ "h3_statement": "not established within ±0.03",
+ "sensitivity_comparisons": {
+  "sc_minus_mean_lp": {
+   "auroc_a": 0.7924712258750991,
+   "auroc_b": 0.8134580489171999,
+   "diff": -0.020986823042100755,
+   "ci95": [
+    -0.03387461512529536,
+    -0.008070809292323585
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.03177877313332239,
+    -0.010264197311577601
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  },
+  "se_minus_mean_lp": {
+   "auroc_a": 0.7999610486464405,
+   "auroc_b": 0.8134580489171999,
+   "diff": -0.013497000270759396,
+   "ci95": [
+    -0.029323091290491047,
+    0.002296141416997692
+   ],
+   "outcome95": "non-inferior",
+   "ci90_exploratory": [
+    -0.02672544660148945,
+    -0.0003836851187069787
+   ],
+   "outcome90_exploratory": "non-inferior",
+   "n": 1920,
+   "dropped": 0
+  },
+  "se_weighted_minus_comparator": {
+   "auroc_a": 0.7959940670438298,
+   "auroc_b": 0.8302374132501105,
+   "diff": -0.03424334620628067,
+   "ci95": [
+    -0.04901104327405594,
+    -0.01974024232765309
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.0465703954191619,
+    -0.02192820506759991
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  },
+  "sc_minus_comparator_with_eos": {
+   "auroc_a": 0.7924712258750991,
+   "auroc_b": 0.8300260309045739,
+   "diff": -0.037554805029474836,
+   "ci95": [
+    -0.04797986030949009,
+    -0.027070118638062135
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.046351586087543764,
+    -0.028845851729338696
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  },
+  "se_minus_comparator_with_eos": {
+   "auroc_a": 0.7999610486464405,
+   "auroc_b": 0.8300260309045739,
+   "diff": -0.030064982258133477,
+   "ci95": [
+    -0.042915766271298506,
+    -0.01719780190817561
+   ],
+   "outcome95": "not established within ±0.03",
+   "ci90_exploratory": [
+    -0.04081901137829328,
+    -0.019297921652046125
+   ],
+   "outcome90_exploratory": "not established within ±0.03",
+   "n": 1920,
+   "dropped": 0
+  }
+ }
+}

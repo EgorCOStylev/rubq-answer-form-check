@@ -1,0 +1,35 @@
+{
+  "repo_sha": "8cd529b1334673b4a9e1f7282fe908929ab5002a",
+  "rubq_sha": "fade3eae6a4807c35b19cfce20dfa805fc8c0cdf",
+  "started_utc": "2026-12-06T20:35:07.406707+00:00",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "pymorphy3": "2.0.6",
+    "pymorphy3-dicts-ru": "2.4.417150.4580142"
+  },
+  "inputs": {
+    "data/main/generations_main.jsonl": "0cf0eb6df986f1137d395d6a5427e785ab5ad10d3176e1366f34f90ee5089756",
+    "results/main/nli_qa.jsonl": "dc7be607739ecb60cce3eaad86beadb9f3482b4f6317739c8178f2767f6d8349",
+    "/kaggle/working/RuBQ_v2_official/RuBQ_2.0/RuBQ_2.0_test.json": "63d9e32a1bdefb2de713a9ccf3a0f9f0a4a48f2fdddd35b3908d6846b63dc85b"
+  },
+  "n": 1920,
+  "bootstrap": {
+    "B": 10000,
+    "seed": 20261006,
+    "margin": 0.03
+  },
+  "status": "completed",
+  "changed_labels": 56,
+  "outputs": {
+    "h3.json": "1ac64e157dbd3de6460e6a26305b726c8d40d27ec1f1c3f707be15f0bab07ba2",
+    "pip-freeze.txt": "773cad80062a245f0e914028fca2f52092de0dd96218301d0fdd1385f8fea149",
+    "secondary.json": "b2548a1425bb183bf34bacacc95e53cc593848313c7b2959d96fcb738bd04e16",
+    "cost_axis.json": "1edecb0664f2bd8312c7659144bd8c6ec92efe84d10e6f5bae81501d13ea99a8",
+    "sensitivity.json": "d27aa205b968100273962d8daf8cf7f3ef8fb9dc37ee5b6e51618b78e4db6fa5",
+    "labels_match192_main.jsonl": "7c6e086036b5078e12555e4839a489253f18784111a699153fcb071825dae7f3"
+  },
+  "finished_utc": "2026-12-06T20:43:56.634381+00:00"
+}
