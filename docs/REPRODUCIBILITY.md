@@ -1,14 +1,14 @@
 # Reproducibility
 
-This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. A candidate standalone CPU replay entry point is provided below; the extracted CLI requires a separate acceptance run. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
+This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. The standalone CPU replay has passed its separate Kaggle acceptance run. The GPU CLI below is a candidate pending separate GPU acceptance. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
 
 ## Existing execution modes
 
 | Mode | Current availability |
 |---|---|
 | CPU integrity checks | Automated CPU tests, frozen-file hashes, manifest checks and UID/schema validation |
-| CPU metrics replay | Official v2 and blind-validation notebooks in Kaggle |
-| GPU experiment | Existing generation and NLI notebooks in Kaggle |
+| CPU metrics replay | Verified standalone v2 CLI; official v2 and blind-validation notebooks in Kaggle |
+| GPU experiment | Candidate isolated generation/QA-NLI CLI; historical notebooks retained |
 
 ## Official v2 metrics replay
 
@@ -24,7 +24,7 @@ The notebook pins the repository revision, but its original `RUBQ_SHA = None` se
 
 ## Standalone CPU replay (v2)
 
-The temporary control notebook on 29 December 2026 reproduced all five official output files byte for byte in Kaggle CPU. The standalone entry point extracts the same orchestration and calls the existing frozen modules. The CLI itself requires an acceptance run before it can be considered verified.
+The temporary control notebook on 29 December 2026 reproduced all five official output files byte for byte in Kaggle CPU. The standalone entry point extracts the same orchestration and calls the existing frozen modules. The separate Kaggle CLI acceptance on 29 December 2026 returned code 0, preserved protected inputs and reproduced the same five output files byte for byte.
 
 Use Python 3.13 in a fresh virtual environment. From the repository root:
 
@@ -38,7 +38,47 @@ git -C ../rubq-replay-data checkout --detach fade3eae6a4807c35b19cfce20dfa805fc8
 python src/replay_v2.py --rubq-json ../rubq-replay-data/RuBQ_2.0/RuBQ_2.0_test.json --output ../rubq-replay-output
 ```
 
-The output directory must be new and outside the repository. The command checks the source, dataset and official artifact hashes, package versions and UID alignment before or during computation. It returns nonzero on any byte mismatch of the five official outputs. No numerical tolerance is used for acceptance. The diagnostic signals have no historical per-UID reference. The manifest records the actual checkout and environment; the dataset is verified by its official content hash. No model weights are required. The CPU control run took about eight minutes for computation; the CLI runtime has not been measured. GPU workflows remain unchanged.
+The output directory must be new and outside the repository. The command checks the source, dataset and official artifact hashes, package versions and UID alignment before or during computation. It returns nonzero on any byte mismatch of the five official outputs. No numerical tolerance is used for acceptance. The diagnostic signals have no historical per-UID reference. The manifest records the actual checkout and environment; the dataset is verified by its official content hash. No model weights are required. The CPU control and CLI runs each took approximately eight to nine minutes. The GitHub Actions job tests integrity and CLI guard logic; it does not perform the full numerical replay.
+
+## Isolated GPU generation and NLI (candidate)
+
+The temporary Kaggle T4 smoke run verified the original generation and QA-NLI scripts on five questions, including timeout exits, partial-record resume, no-op reuse and frozen-file checks. Its 14 recorded checks completed successfully. The new [GPU CLI](../src/run_gpu.py) extracts the orchestration; this permanent entry point requires a separate real-GPU acceptance run. The CLI does not change the matching rule, prompts, sampling parameters or statistical analysis.
+
+Use Linux with a CUDA-enabled PyTorch build (the smoke run used Python 3.13.16, Tesla T4 and PyTorch 2.11.0+cu130). Use the platform CUDA/PyTorch installation and install the other observed direct dependencies from [requirements-gpu.txt](../requirements-gpu.txt) in a dedicated environment. Avoid installing GPU requirements in the CPU test or replay environment. These are observed direct package versions, not a fully locked historical environment.
+
+From the repository root, with the hash-verified RuBQ file outside the repository:
+
+```bash
+python -m pip install -r requirements-gpu.txt
+python -m pip check
+git clone https://github.com/vladislavneon/RuBQ.git ../rubq-gpu-data
+git -C ../rubq-gpu-data checkout --detach fade3eae6a4807c35b19cfce20dfa805fc8c0cdf
+python src/run_gpu.py --rubq-json ../rubq-gpu-data/RuBQ_2.0/RuBQ_2.0_test.json --output ../gpu-smoke --limit 5
+```
+
+The default limit is five questions. For a separately approved full inference run, use `--limit 0` and a new output directory. Set `--generation-seconds` and `--nli-seconds` to adjust the original stage time budgets (defaults: 10800 and 2400 seconds). The budgets are checked between questions, not hard process deadlines; model loading and the original generation warm-up are outside these budgets.
+
+The CLI copies seven hash-verified existing Python modules and the original prompt reference into a new external run directory. It passes explicit model revisions to the original loaders through an isolated adapter. The pins are those observed in the smoke run, not verified historical weight revisions:
+
+- Qwen/Qwen2.5-7B-Instruct: `a09a35458c702b33eeacc393d103063234e8bc28`.
+- MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7: `b5113eb38ab63efdd7f280f8c144ea8b13f978ce`.
+
+`--cache-dir` optionally selects an external Hugging Face cache. By default it is a sibling `.rubq-hf-cache` directory, separate from the run, repository and dataset checkout. On hosted GPU platforms keep downloaded model weights out of the result archive. Use only a trusted cache. The run contains:
+
+| Path | Contents |
+|---|---|
+| `manifest.json` | Dataset hash and reference revision, model pins, source and wrapper hashes, UID selection, configuration, checkout provenance and environment |
+| `pip-freeze.txt` | Actual dependency snapshot, checked on resume |
+| `status.json` | Stage and output-prefix hashes for restart verification |
+| `data/main/generations_main[_smoke].jsonl` | Newly generated answers and token-level scores (actual smoke filename is `generations_main_smoke.jsonl`) |
+| `data/main/errors.jsonl` | Generation errors, if any |
+| `results/nli_[smoke_]qa.jsonl` | Newly generated QA-NLI matrices (`nli_smoke_qa.jsonl` for smoke) |
+| `logs/` | Separate subprocess logs |
+| `src/`, `launch_pinned.py` | Verified copies of the inference modules and revision adapter |
+
+Exit code 0 indicates a complete generation and NLI run; code 2 indicates an incomplete stage (time limit or generation errors); code 1 indicates a rejected or failed run. To resume, rerun the same command with the same output directory. The time budgets may change, but the selected questions, source hashes, checkout, model revisions and environment must match. Completed stages are skipped without model loading. A Linux file lock prevents concurrent CLI processes in one run, including while its inference child still owns the inherited lock. Output prefix hashes and UID/schema checks reject changed or duplicate records. A malformed final JSONL line is rejected rather than silently repaired. Do not edit the manifest/checkpoint or launch the original scripts directly in an active run. Preserve the whole run directory when moving between sessions; strict environment matching can prevent cross-session resume. Inspect logs before any manual recovery.
+
+This mode produces new inference artifacts. `replay_v2.py` intentionally accepts only the preserved official input hashes and must not be used to calculate new experimental results by replacing official files. Evaluation of new inference outputs and additional model/dataset support require a separately approved workflow. The five-question test does not establish full-scale robustness, exact GPU determinism, or bitwise reproduction of the historical generation.
 
 ## Fresh blind validation
 

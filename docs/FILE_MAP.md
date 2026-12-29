@@ -216,7 +216,7 @@ The table below lists direct local imports (including imports inside functions) 
 
 Before any migration, check consumers, record the intended path changes and validate behavior against the original revision.
 
-## Standalone CPU replay (candidate)
+## Standalone CPU replay
 
 | File | Role |
 |---|---|
@@ -225,3 +225,13 @@ Before any migration, check consumers, record the intended path changes and vali
 | `tests/test_replay_v2.py` | Output isolation and exact comparison checks |
 
 The entry point depends on the existing `main_signals`, `main_params`, `match`, `match_192`, `metrics` and `sp_common` modules. No original paths are moved.
+
+## Isolated GPU workflow (candidate)
+
+| File | Role |
+|---|---|
+| `src/run_gpu.py` | External run orchestration, source/model pins, resume checks and provenance; no inference algorithms changed |
+| `requirements-gpu.txt` | Direct dependency versions observed in the Kaggle T4 smoke run; platform PyTorch is separate |
+| `tests/test_run_gpu.py` | CPU-only guard, checkpoint and mocked orchestration checks |
+
+The entry point copies the existing `main_generate.py`, `run_nli.py`, `sp_generate.py`, `sp_common.py`, `gen_utils.py`, `match.py` and `nli_core.py` plus `data/generations.jsonl` into the external run. Its reference hashes and relative paths must be reviewed during an approved migration. It does not write new data to the repository or alter official outputs. Permanent CLI GPU acceptance is pending.

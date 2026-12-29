@@ -1,0 +1,12 @@
+# Direct dependencies observed in the accepted Kaggle T4 smoke run.
+# Use a CUDA-enabled PyTorch build supplied by the GPU platform (observed: 2.11.0+cu130).
+# This is not a full environment lock or the historical generation environment.
+transformers==5.20.2
+bitsandbytes==0.51.0
+accelerate==1.15.0
+sentencepiece==0.2.2
+protobuf==7.36.2
+huggingface_hub==1.33.0
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
+numpy==2.1.3
