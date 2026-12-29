@@ -1,0 +1,8 @@
+# CPU verification only; not an experiment environment or a full lockfile.
+numpy==2.3.5
+scipy==1.17.0
+scikit-learn==1.8.0
+matplotlib==3.10.8
+pytest==9.0.2
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142

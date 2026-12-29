@@ -1,12 +1,12 @@
 # Reproducibility
 
-This guide documents existing workflows. A unified CLI, automated integrity checks and CI are planned, not currently available. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
+This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. A unified CLI and a separately verified local metrics-replay environment remain pending. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
 
 ## Existing execution modes
 
 | Mode | Current availability |
 |---|---|
-| CPU integrity checks | Manual comparison against the recorded manifests and UID lists; existing unit tests are available |
+| CPU integrity checks | Automated CPU tests, frozen-file hashes, manifest checks and UID/schema validation |
 | CPU metrics replay | Official v2 and blind-validation notebooks in Kaggle |
 | GPU experiment | Existing generation and NLI notebooks in Kaggle |
 
@@ -38,18 +38,28 @@ References: [validation manifest](../results/blind_100/manifest.json), [environm
 
 ## Local tests and artifact verification
 
-From the repository root in an environment with the necessary test dependencies:
+From the repository root with Python 3.13:
 
 ```bash
-python -m unittest discover -s tests
-python -m pytest -q
+python -m pip install -r requirements-test.txt
+python -m pytest -q -rxX
 ```
 
-The first command covers the unittest suite only. The second also discovers `src/test_match_192.py`. Neither requires GPU inference. The 29 December repository audit recorded 49/49 unittest tests passing and 69/71 pytest tests passing in its local environment; two v2 date-related expectations remain unresolved. This is an audit baseline, not a CI guarantee. Do not modify frozen matching behavior to obtain a passing suite.
+This is the complete CPU test suite, including `src/test_match_192.py` and `tests/test_frozen_integrity.py`. The [CPU checks workflow](../.github/workflows/cpu-checks.yml) uses the same command on pushes, pull requests and manual dispatch. It does not install GPU libraries, download model weights or run research notebooks. Check the actual GitHub Actions run before treating the workflow as verified.
 
-`requirements.txt` is the existing dependency list, not a complete reproducibility lockfile. Some workflows additionally import scipy, scikit-learn, openpyxl, matplotlib, pytest and LM-Polygraph. A tested environment specification for each execution mode remains pending. The experiment-specific `pip-freeze.txt` files are historical provenance, not universal installation instructions.
+### Known matching discrepancies
 
-For manual integrity checks, compare SHA-256 values for manifest-listed artifacts and verify uniqueness and alignment of UID sets in generation, NLI and label files. A matching checksum demonstrates byte integrity, not independent reproduction of metrics. Manifest timestamps and environment snapshots need not be byte-identical in a new run; compare computed results separately with justified tolerances.
+The 29 December audit recorded 69 passing and two failing pytest cases. Both are date-related: the frozen rule accepts `860 год примерно` against `0860-01-01T00:00:00Z`, and `1991` against `1991-12-26T00:00:00Z`. `match_date_main` accepts a parsed matching year when the answer contains no month or day. The second expectation also conflicts with the wording in `src/match_192.md`, which says that a year against a full date is not automatically an error. The original module docstring and test expectations reflect a stricter policy. The approved implementation and published results remain frozen.
+
+Only those two cases are marked `xfail(strict=True, raises=AssertionError)`. Their original assertions are preserved. An unexpected pass fails the suite; other exceptions are not accepted as expected failures. They remain open scientific/protocol discrepancies until explicitly resolved. Do not remove the marks or rewrite matching behavior simply to obtain a green run.
+
+### Frozen artifacts
+
+The [baseline inventory](../tests/frozen_sha256.json) contains SHA-256 values for 78 files from revision `75215daeca2c7001ea16db50f2b0eb5dee63b8df`: all files in the original `data/`, `results/` and `notebooks/` trees, the analysis plan, matching implementation and notes, matching harness, fixed main-analysis parameters and annotation guidelines. Do not regenerate the baseline from modified files. For an approved relocation, carry the original digest forward and review the path change separately. New experiment artifacts may be added without replacing existing ones.
+
+The integrity suite also checks all 18 repository-local file entries in the two official manifests, main-run UID uniqueness and alignment, generation and NLI shapes, label counts, frozen subset sizes and overlap constraints, and the blind validation records. The external RuBQ dataset hash is recorded in the official manifest but is not checked by this repository-only suite. A matching checksum demonstrates byte integrity, not independent metric reproduction.
+
+`requirements-test.txt` pins direct CPU-test dependencies separately from the existing `requirements.txt` and historical environment snapshots. It is not a full dependency lockfile or an exact reproduction of the experiment environment. The preparation run used Python 3.13.5 and the pinned numeric/test library versions, but pymorphy3 and its dictionaries were unavailable locally, so matching tests used their existing fallback. The CI specification includes the historical morphological package versions; a clean installation and run on GitHub Actions are still required for acceptance of the protective stage.
 
 ## Historical execution order
 

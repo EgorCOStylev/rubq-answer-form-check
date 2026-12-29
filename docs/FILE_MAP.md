@@ -121,7 +121,16 @@ The earlier manual checks are development evidence; the fresh validation below i
 
 ## Tests
 
-`tests/test_core_signals.py` (self-consistency, NLI logic), `tests/test_gen_utils.py` (generation utilities), `tests/test_main_checks.py` (stage A), `tests/test_main_signals.py` (stage B). Run with `python -m unittest discover -s tests`. They need no GPU. `src/test_match_192.py` is a pytest suite and is not included by that unittest command. See [reproducibility](REPRODUCIBILITY.md) for the audit baseline.
+| File | Role |
+|---|---|
+| `tests/test_core_signals.py`, `tests/test_gen_utils.py`, `tests/test_main_checks.py`, `tests/test_main_signals.py` | Existing CPU unit and synthetic integration tests |
+| `src/test_match_192.py` | Matching v2 tests, including two explicitly tracked strict expected failures |
+| `tests/test_frozen_integrity.py` | SHA-256, manifest, UID, schema and frozen-subset checks |
+| `tests/frozen_sha256.json` | Byte-integrity baseline of 78 protected files at 75215da |
+| `requirements-test.txt` | Direct CPU-test dependencies |
+| `.github/workflows/cpu-checks.yml` | CPU test workflow on push, pull request and manual dispatch |
+
+Run the complete suite with `python -m pytest -q -rxX`. See [reproducibility](REPRODUCIBILITY.md) for installation, the two known discrepancies and verification limits.
 
 ## Repository files
 
@@ -151,7 +160,7 @@ Status describes the role of a component, not permission to move or modify it. `
 | `src/freeze_subsets.py`, `src/manual_check_table.py`, `src/manual_check_table_192.py` | development, historical | Fixed output paths; do not rerun over frozen files |
 | `data/subsets/manual_check_uids.json`, `data/subsets/manual_check_192_uids.json` | historical, shared | Exclusion lists for fresh validation |
 | `data/subsets/threshold_split.json`, `data/subsets/config_a_check_uids.json` | canonical | Frozen inputs for pending experiments, not completed results |
-| `tests/`, `src/test_match_192.py` | shared | Existing test coverage; unresolved v2 test discrepancies remain open |
+| `tests/`, `src/test_match_192.py`, `requirements-test.txt`, `.github/workflows/cpu-checks.yml` | shared | CPU verification and byte-integrity protection; two v2 test discrepancies remain open |
 | README, AGENTS, navigation docs, licenses and requirements | shared | Repository documentation and infrastructure |
 
 Within `results/main_v2/` and `results/blind_100/`, comparison rows for v1 and v2 soft have a sensitivity or comparative role; this does not change the status of the archived files containing them.
