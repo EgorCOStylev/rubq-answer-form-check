@@ -215,3 +215,13 @@ The table below lists direct local imports (including imports inside functions) 
 - `results/sc_strict.json` is a possible output of a historical mode, not a required stored artifact.
 
 Before any migration, check consumers, record the intended path changes and validate behavior against the original revision.
+
+## Standalone CPU replay (candidate)
+
+| File | Role |
+|---|---|
+| `src/replay_v2.py` | Replay orchestration using frozen v2 computations; external output only |
+| `requirements-replay.txt` | Package versions observed in the successful control run |
+| `tests/test_replay_v2.py` | Output isolation and exact comparison checks |
+
+The entry point depends on the existing `main_signals`, `main_params`, `match`, `match_192`, `metrics` and `sp_common` modules. No original paths are moved.

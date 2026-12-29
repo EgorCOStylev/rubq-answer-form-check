@@ -1,6 +1,6 @@
 # Reproducibility
 
-This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. A unified CLI and a separately verified local metrics-replay environment remain pending. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
+This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. A candidate standalone CPU replay entry point is provided below; the extracted CLI requires a separate acceptance run. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
 
 ## Existing execution modes
 
@@ -21,6 +21,24 @@ The [official manifest](../results/main_v2/manifest.json) records:
 - Python 3.13.18; numpy 2.1.3, scipy 1.16.3, scikit-learn 1.6.1, pymorphy3 2.0.6 and pymorphy3-dicts-ru 2.4.417150.4580142.
 
 The notebook pins the repository revision, but its original `RUBQ_SHA = None` setting resolves the dataset revision at runtime. For an exact replay, set that parameter in a disposable notebook copy to the recorded RuBQ SHA before running. Verify the input hashes against the official manifest. Its package installation is not fully pinned either: record and compare the actual environment with [pip-freeze.txt](../results/main_v2/pip-freeze.txt). The historical notebook remains unchanged.
+
+## Standalone CPU replay (v2)
+
+The temporary control notebook on 29 December 2026 reproduced all five official output files byte for byte in Kaggle CPU. The standalone entry point extracts the same orchestration and calls the existing frozen modules. The CLI itself requires an acceptance run before it can be considered verified.
+
+Use Python 3.13 in a fresh virtual environment. From the repository root:
+
+```bash
+python -m venv ../rubq-replay-env
+# Activate the environment using the command appropriate to your shell.
+python -m pip install -r requirements-replay.txt
+python -m pip check
+git clone https://github.com/vladislavneon/RuBQ.git ../rubq-replay-data
+git -C ../rubq-replay-data checkout --detach fade3eae6a4807c35b19cfce20dfa805fc8c0cdf
+python src/replay_v2.py --rubq-json ../rubq-replay-data/RuBQ_2.0/RuBQ_2.0_test.json --output ../rubq-replay-output
+```
+
+The output directory must be new and outside the repository. The command checks the source, dataset and official artifact hashes, package versions and UID alignment before or during computation. It returns nonzero on any byte mismatch of the five official outputs. No numerical tolerance is used for acceptance. The diagnostic signals have no historical per-UID reference. The manifest records the actual checkout and environment; the dataset is verified by its official content hash. No model weights are required. The CPU control run took about eight minutes for computation; the CLI runtime has not been measured. GPU workflows remain unchanged.
 
 ## Fresh blind validation
 
@@ -59,7 +77,7 @@ The [baseline inventory](../tests/frozen_sha256.json) contains SHA-256 values fo
 
 The integrity suite also checks all 18 repository-local file entries in the two official manifests, main-run UID uniqueness and alignment, generation and NLI shapes, label counts, frozen subset sizes and overlap constraints, and the blind validation records. The external RuBQ dataset hash is recorded in the official manifest but is not checked by this repository-only suite. A matching checksum demonstrates byte integrity, not independent metric reproduction.
 
-`requirements-test.txt` pins direct CPU-test dependencies separately from the existing `requirements.txt` and historical environment snapshots. It is not a full dependency lockfile or an exact reproduction of the experiment environment. The preparation run used Python 3.13.5 and the pinned numeric/test library versions, but pymorphy3 and its dictionaries were unavailable locally, so matching tests used their existing fallback. The CI specification includes the historical morphological package versions; a clean installation and run on GitHub Actions are still required for acceptance of the protective stage.
+`requirements-test.txt` pins direct CPU-test dependencies separately from the existing `requirements.txt` and historical environment snapshots. It is not a full dependency lockfile or an exact reproduction of the experiment environment. The preparation run used Python 3.13.5 and the pinned numeric/test library versions, but pymorphy3 and its dictionaries were unavailable locally, so matching tests used their existing fallback. The CI specification includes the historical morphological package versions; the first GitHub Actions run (52598124615) completed successfully on 29 December 2026.
 
 ## Historical execution order
 
