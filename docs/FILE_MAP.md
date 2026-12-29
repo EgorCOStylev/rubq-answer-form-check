@@ -1,6 +1,6 @@
 # File map
 
-Every file of the repository grouped by stage, in the order the stages were run. Paths are relative to the repository root. For the reading order and the results see the README.
+Every file of the repository grouped by stage, in the order the stages were run. Paths are relative to the repository root. For the reading order and the results see the [README](../README.md). Status and dependency notes follow the stage inventory.
 
 ## Analysis plan
 
@@ -121,12 +121,88 @@ The earlier manual checks are development evidence; the fresh validation below i
 
 ## Tests
 
-`tests/test_core_signals.py` (self-consistency, NLI logic), `tests/test_gen_utils.py` (generation utilities), `tests/test_main_checks.py` (stage A), `tests/test_main_signals.py` (stage B). Run with `python -m unittest discover -s tests`. They need no GPU.
+`tests/test_core_signals.py` (self-consistency, NLI logic), `tests/test_gen_utils.py` (generation utilities), `tests/test_main_checks.py` (stage A), `tests/test_main_signals.py` (stage B). Run with `python -m unittest discover -s tests`. They need no GPU. `src/test_match_192.py` is a pytest suite and is not included by that unittest command. See [reproducibility](REPRODUCIBILITY.md) for the audit baseline.
 
 ## Repository files
 
-`README.md`, `docs/FILE_MAP.md`, `LICENSE` (code, MIT), `data/LICENSE` (data derived from RuBQ 2.0, CC BY-SA 4.0), `requirements.txt`, `.gitignore`.
+`README.md`, `AGENTS.md`, `docs/FILE_MAP.md`, `docs/REPRODUCIBILITY.md`, `docs/EXPERIMENT_HISTORY.md`, `LICENSE` (code, MIT), `data/LICENSE` (data derived from RuBQ 2.0, CC BY-SA 4.0), `requirements.txt`, `.gitignore`.
 
 ## Naming note
 
 `results/nli_qa.jsonl` holds the NLI matrices of the 300 questions of stage 0a, `results/main/nli_qa.jsonl` those of the 1920 questions of the main run. The same holds for `review_top50_qa.csv`.
+
+## Component status
+
+Status describes the role of a component, not permission to move or modify it. `shared` may coexist with another status. In particular, historical code and outputs can be required by the current evaluation. All completed experimental records remain protected.
+
+| Component | Status | Notes |
+|---|---|---|
+| `src/analysis_plan.md`, `src/match_192.py`, `src/match_192.md` | canonical | Frozen protocol and implementation; matching notes also retain historical evidence |
+| `docs/annotation_guidelines.md` | canonical | Prospective guidance, documented after validation |
+| `notebooks/step_main_results_v2.ipynb`, `results/main_v2/` | canonical | Official recount, including sensitivity outputs and provenance |
+| `notebooks/step_match_v2_blind_100*.ipynb`, `results/blind_100/`, `data/subsets/blind_100_uids.json` | canonical | Frozen sample, original annotations and current validation; original inputs are immutable |
+| `data/main/generations_main.jsonl`, `results/main/nli_qa.jsonl` | canonical, shared | Inputs to the current recount; also historical experiment artifacts |
+| `src/match.py`, `src/main_results.py`, `src/main_signals.py`, `src/main_params.py` | historical, shared | Used by current analysis workflows; v1 comparison is sensitivity evidence |
+| `src/sp_common.py`, `src/sp_generate.py`, `src/gen_utils.py`, `src/signals.py`, `src/nli_core.py`, `src/metrics.py` | shared | Reused by multiple stages; verify dataset-specific behavior before extraction |
+| `src/match_robust.py`, `results/main/sensitivity.json`, `results/main_v2/sensitivity.json` | sensitivity | Alternative specifications and comparisons |
+| Other v1 results under `results/main/`, `notebooks/step_main_results.ipynb`, `notebooks/step_stability_k9.ipynb` | historical | Preserve v1 outputs and stability checks |
+| Stage 0a, sampling parameters, core signals, calculator check and original generation/check notebooks and artifacts | historical | Completed stages; some files remain dependencies of later stages |
+| `notebooks/step_match_192_check.ipynb`, `notebooks/step_match_192_recheck.ipynb`, earlier manual tables and corrected-harness outputs | development, historical | Completed rule-development evidence; not the primary estimate |
+| `src/freeze_subsets.py`, `src/manual_check_table.py`, `src/manual_check_table_192.py` | development, historical | Fixed output paths; do not rerun over frozen files |
+| `data/subsets/manual_check_uids.json`, `data/subsets/manual_check_192_uids.json` | historical, shared | Exclusion lists for fresh validation |
+| `data/subsets/threshold_split.json`, `data/subsets/config_a_check_uids.json` | canonical | Frozen inputs for pending experiments, not completed results |
+| `tests/`, `src/test_match_192.py` | shared | Existing test coverage; unresolved v2 test discrepancies remain open |
+| README, AGENTS, navigation docs, licenses and requirements | shared | Repository documentation and infrastructure |
+
+Within `results/main_v2/` and `results/blind_100/`, comparison rows for v1 and v2 soft have a sensitivity or comparative role; this does not change the status of the archived files containing them.
+
+## Static Python dependencies
+
+The table below lists direct local imports (including imports inside functions) from the audited source snapshot 75215da. It is not a complete runtime dependency graph. Notebook cells, file references, external packages and dynamic imports can introduce additional dependencies.
+
+| Module | Direct local imports |
+|---|---|
+| `src/analyze_nli.py` | `match`, `metrics`, `nli_core`, `sp_common` |
+| `src/check_calculator.py` | `sp_check_eos`, `sp_common`, `sp_generate` |
+| `src/freeze_subsets.py` | None |
+| `src/gen_utils.py` | None |
+| `src/main_check.py` | `match`, `metrics`, `sp_common` |
+| `src/main_checks.py` | `analyze_nli`, `nli_core`, `sp_common` |
+| `src/main_generate.py` | `gen_utils`, `sp_common`, `sp_generate` |
+| `src/main_params.py` | None |
+| `src/main_results.py` | `main_params`, `main_signals`, `match`, `match_robust`, `sp_common` |
+| `src/main_signals.py` | `main_params`, `match`, `metrics`, `nli_core`, `signals`, `sp_common` |
+| `src/manual_check_table.py` | `match`, `sp_common` |
+| `src/manual_check_table_192.py` | `match`, `match_192`, `sp_common` |
+| `src/match.py` | None |
+| `src/match_192.py` | None |
+| `src/match_robust.py` | `match` |
+| `src/metrics.py` | `match` |
+| `src/nli_core.py` | `match`, `sp_common` |
+| `src/run_nli.py` | `nli_core`, `sp_common` |
+| `src/run_sc.py` | `match`, `metrics`, `signals`, `sp_common` |
+| `src/signals.py` | `metrics` |
+| `src/sp_check_eos.py` | `sp_common`, `sp_generate` |
+| `src/sp_common.py` | `match` |
+| `src/sp_generate.py` | `sp_common` |
+| `src/sp_metrics.py` | `match`, `sp_common` |
+| `src/sp_select.py` | `match`, `sp_common` |
+| `src/stability_k9.py` | `main_params`, `main_results`, `main_signals`, `match`, `signals`, `sp_common` |
+| `src/step1_data.py` | None |
+| `src/test_match_192.py` | None |
+| `tests/test_core_signals.py` | `analyze_nli`, `match`, `nli_core`, `run_nli`, `run_sc`, `signals` |
+| `tests/test_gen_utils.py` | `gen_utils` |
+| `tests/test_main_checks.py` | `analyze_nli`, `main_checks`, `match` |
+| `tests/test_main_signals.py` | `main_params`, `main_results`, `main_signals`, `match`, `match_robust`, `signals` |
+
+## Path and migration notes
+
+- The current recount notebook reads saved generations and `results/main/nli_qa.jsonl` and reuses the matching and main-analysis modules at a pinned historical revision. Moving files in the current branch does not alter that revision, but new workflows must retain compatible entry points and artifact references.
+- The fresh blind evaluation uses the earlier subset UID lists to check exclusions and verifies archived inputs by hash.
+- `sp_common.py` is imported across stages and contains both common utilities and experiment-specific parameters. It is not a candidate for blind relocation.
+- Generation and annotation scripts can write to tracked paths; `sp_select.py` also has top-level file operations. Do not import or execute historical scripts casually.
+- `src/analysis_plan.md` historically mentions `manual_check_200.csv`; the preserved table is `results/manual_check_200.xlsx`. The historical text remains unchanged.
+- The figure referenced by `src/main_results.md` is available at [results/main/auroc_vs_K.png](../results/main/auroc_vs_K.png). The historical relative link is not changed here.
+- `results/sc_strict.json` is a possible output of a historical mode, not a required stored artifact.
+
+Before any migration, check consumers, record the intended path changes and validate behavior against the original revision.
