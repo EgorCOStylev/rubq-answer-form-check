@@ -226,7 +226,7 @@ Before any migration, check consumers, record the intended path changes and vali
 
 The entry point depends on the existing `main_signals`, `main_params`, `match`, `match_192`, `metrics` and `sp_common` modules. No original paths are moved.
 
-## Isolated GPU workflow (candidate)
+## Isolated GPU workflow
 
 | File | Role |
 |---|---|
@@ -234,4 +234,4 @@ The entry point depends on the existing `main_signals`, `main_params`, `match`, 
 | `requirements-gpu.txt` | Direct dependency versions observed in the Kaggle T4 smoke run; platform PyTorch is separate |
 | `tests/test_run_gpu.py` | CPU-only guard, checkpoint and mocked orchestration checks |
 
-The entry point copies the existing `main_generate.py`, `run_nli.py`, `sp_generate.py`, `sp_common.py`, `gen_utils.py`, `match.py` and `nli_core.py` plus `data/generations.jsonl` into the external run. Its reference hashes and relative paths must be reviewed during an approved migration. It does not write new data to the repository or alter official outputs. Permanent CLI GPU acceptance is pending.
+The entry point copies the existing `main_generate.py`, `run_nli.py`, `sp_generate.py`, `sp_common.py`, `gen_utils.py`, `match.py` and `nli_core.py` plus `data/generations.jsonl` into the external run. Its reference hashes and relative paths must be reviewed during an approved migration. It does not write new data to the repository or alter official outputs. Permanent CLI acceptance passed on Kaggle T4 on 29 December 2026 (UTC), including time-budget exits, resume and no-op reuse. Full-scale inference remains untested. See [reproducibility](REPRODUCIBILITY.md) for the pre-migration checkpoint.

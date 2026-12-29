@@ -1,6 +1,6 @@
 # Reproducibility
 
-This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. The standalone CPU replay has passed its separate Kaggle acceptance run. The GPU CLI below is a candidate pending separate GPU acceptance. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
+This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. The standalone CPU replay has passed its separate Kaggle acceptance run. The isolated GPU CLI has passed its separate Kaggle T4 acceptance run. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
 
 ## Existing execution modes
 
@@ -8,7 +8,7 @@ This guide documents existing workflows. CPU integrity checks and a GitHub Actio
 |---|---|
 | CPU integrity checks | Automated CPU tests, frozen-file hashes, manifest checks and UID/schema validation |
 | CPU metrics replay | Verified standalone v2 CLI; official v2 and blind-validation notebooks in Kaggle |
-| GPU experiment | Candidate isolated generation/QA-NLI CLI; historical notebooks retained |
+| GPU experiment | Verified five-question generation/QA-NLI CLI; historical notebooks retained |
 
 ## Official v2 metrics replay
 
@@ -40,9 +40,9 @@ python src/replay_v2.py --rubq-json ../rubq-replay-data/RuBQ_2.0/RuBQ_2.0_test.j
 
 The output directory must be new and outside the repository. The command checks the source, dataset and official artifact hashes, package versions and UID alignment before or during computation. It returns nonzero on any byte mismatch of the five official outputs. No numerical tolerance is used for acceptance. The diagnostic signals have no historical per-UID reference. The manifest records the actual checkout and environment; the dataset is verified by its official content hash. No model weights are required. The CPU control and CLI runs each took approximately eight to nine minutes. The GitHub Actions job tests integrity and CLI guard logic; it does not perform the full numerical replay.
 
-## Isolated GPU generation and NLI (candidate)
+## Isolated GPU generation and NLI
 
-The temporary Kaggle T4 smoke run verified the original generation and QA-NLI scripts on five questions, including timeout exits, partial-record resume, no-op reuse and frozen-file checks. Its 14 recorded checks completed successfully. The new [GPU CLI](../src/run_gpu.py) extracts the orchestration; this permanent entry point requires a separate real-GPU acceptance run. The CLI does not change the matching rule, prompts, sampling parameters or statistical analysis.
+The temporary Kaggle T4 smoke run verified the original generation and QA-NLI scripts on five questions, including timeout exits, partial-record resume, no-op reuse and frozen-file checks. Its 14 recorded checks completed successfully. The [GPU CLI](../src/run_gpu.py) extracts the orchestration. Its separate Kaggle T4 acceptance run on 29 December 2026 (UTC) completed successfully: five questions, five greedy answers, 50 sampled answers and five QA-NLI matrices. Both stages produced one record before a time-budget exit and resumed to five records; a completed rerun skipped model loading. All 16 recorded report entries met their expected values, including the two partial counts of one. The CLI does not change the matching rule, prompts, sampling parameters or statistical analysis.
 
 Use Linux with a CUDA-enabled PyTorch build (the smoke run used Python 3.13.16, Tesla T4 and PyTorch 2.11.0+cu130). Use the platform CUDA/PyTorch installation and install the other observed direct dependencies from [requirements-gpu.txt](../requirements-gpu.txt) in a dedicated environment. Avoid installing GPU requirements in the CPU test or replay environment. These are observed direct package versions, not a fully locked historical environment.
 
@@ -103,7 +103,7 @@ python -m pip install -r requirements-test.txt
 python -m pytest -q -rxX
 ```
 
-This is the complete CPU test suite, including `src/test_match_192.py` and `tests/test_frozen_integrity.py`. The [CPU checks workflow](../.github/workflows/cpu-checks.yml) uses the same command on pushes, pull requests and manual dispatch. It does not install GPU libraries, download model weights or run research notebooks. Check the actual GitHub Actions run before treating the workflow as verified.
+This is the complete CPU test suite, including `src/test_match_192.py` and `tests/test_frozen_integrity.py`. The [CPU checks workflow](../.github/workflows/cpu-checks.yml) uses the same command on pushes, pull requests and manual dispatch. It does not install GPU libraries, download model weights or run research notebooks. The published CPU replay and GPU runner revisions passed [CPU checks run 52615063765](https://github.com/EgorCOStylev/rubq-answer-form-check/actions/runs/52615063765) and [CPU checks run 52622867515](https://github.com/EgorCOStylev/rubq-answer-form-check/actions/runs/52622867515), respectively. These jobs do not replace the separate Kaggle acceptance runs.
 
 ### Known matching discrepancies
 
@@ -118,6 +118,21 @@ The [baseline inventory](../tests/frozen_sha256.json) contains SHA-256 values fo
 The integrity suite also checks all 18 repository-local file entries in the two official manifests, main-run UID uniqueness and alignment, generation and NLI shapes, label counts, frozen subset sizes and overlap constraints, and the blind validation records. The external RuBQ dataset hash is recorded in the official manifest but is not checked by this repository-only suite. A matching checksum demonstrates byte integrity, not independent metric reproduction.
 
 `requirements-test.txt` pins direct CPU-test dependencies separately from the existing `requirements.txt` and historical environment snapshots. It is not a full dependency lockfile or an exact reproduction of the experiment environment. The preparation run used Python 3.13.5 and the pinned numeric/test library versions, but pymorphy3 and its dictionaries were unavailable locally, so matching tests used their existing fallback. The CI specification includes the historical morphological package versions; the first GitHub Actions run (52598124615) completed successfully on 29 December 2026.
+
+## Engineering checkpoint before file migration
+
+The pre-migration checkpoint is commit `3acfd1ad5b0cff58eda7d8ed3d1b67c10528fdab`, plus this documentation-only update. Compared with baseline `75215daeca2c7001ea16db50f2b0eb5dee63b8df`, the checkpoint has 129 tracked files (116 originally), no removed files and 78 unchanged protected blobs. Only three original files differ: README, the file map and the two strict expected-failure marks in the matching tests. The historical tag `main-results-v1` points to `1cdb0b2d2b3381df22122e86d67bf8c7c4c4919f` at the checkpoint.
+
+Acceptance evidence (external report archives, not tracked in the repository):
+
+| Report | SHA-256 |
+|---|---|
+| `v2_control_e7g0pc0x_cli_report.zip` | `dd63373bd751262716891447cbe8243fa4da588b12a48be06d9f6dfcceb1ebac` |
+| `gpu_cli_acceptance_xheqybvo_report.zip` | `01a60d600dace248e679a8955ba1dd98d805e61ec80210c5562759eaab726fdd` |
+
+The CPU report outputs were compared byte for byte with the original five published files; the GPU report output hashes and the tested candidate hashes were independently checked. The published GPU candidate files and CPU runner/requirements match the accepted local candidate Git blobs. Preserve the external reports separately for audit. The GPU test verifies bounded execution and normal resume after a time-budget exit, not a hard crash during a JSONL write. The full 1920-question GPU run and independent no-CUDA acceptance session were not performed. Historical model revisions remain unknown, and evaluation of new inference outputs is outside this checkpoint. The two matching discrepancies remain open.
+
+During file migration, preserve historical manifests and their original path semantics, carry forward frozen content digests rather than recalculating a baseline from edited files, and review hard-coded path and hash dependencies in both CLI entry points. Run CPU integrity checks after each logical move; require exact CPU replay before accepting changes affecting its paths or dependencies. Re-run GPU smoke acceptance when inference orchestration or its path contracts change. Do not start a full GPU run solely for migration.
 
 ## Historical execution order
 
