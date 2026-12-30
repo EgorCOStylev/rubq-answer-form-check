@@ -260,3 +260,7 @@ Only infrastructure is moved. The 27 original research modules and all protected
 ## Matching relocation (stage 6.4.1)
 
 The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` now resolve via `tests/artifact_relocations.json` to `src/rubq_answer_form_check/matching/` with unchanged source bytes. Historical references above retain their original meaning. The root `conftest.py` stages verified research sources for legacy unit tests. `tests/test_matching_package.py` checks direct package imports and legacy staging. The sensitivity module `match_robust.py` still uses a flat import and is executed via legacy staging; it is not a standalone public package API.
+
+## Generation relocation (stage 6.4.2)
+
+`gen_utils.py`, `main_generate.py` and `sp_generate.py` are stored in `src/rubq_answer_form_check/generation/` with unchanged bytes. Their original paths resolve through the relocation map. `gen_utils` supports direct package imports; the inference scripts retain flat imports and execute through the staged GPU workspace. `tests/test_generation_package.py` verifies the helper and actual GPU source copying without model loading.
