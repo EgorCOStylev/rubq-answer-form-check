@@ -272,3 +272,7 @@ The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` 
 ## Evaluation relocation (stage 6.4.4)
 
 `metrics.py`, `main_results.py`, `analyze_nli.py`, `sp_metrics.py` and `stability_k9.py` are stored in `src/rubq_answer_form_check/evaluation/` with unchanged bytes. The relocation map and verified flat staging preserve their historical imports. `tests/test_evaluation_package.py` checks staged module origins and small deterministic calculations. Historical output paths and statistical protocols remain unchanged.
+
+## Parameters and data preparation relocation (stage 6.4.5)
+
+`main_params.py` is stored in `src/rubq_answer_form_check/configs/` and `sp_common.py` in `src/rubq_answer_form_check/shared/`; the latter retains its mixed sampling, loading and matching dependencies. `step1_data.py` and `freeze_subsets.py` are stored in `src/rubq_answer_form_check/data_preparation/`. All four retain their original bytes. The verified flat staging mechanism preserves the historical import names. `tests/test_parameters_data_package.py` checks these relocations and read-only parameter and data helper contracts. No frozen subsets are regenerated.

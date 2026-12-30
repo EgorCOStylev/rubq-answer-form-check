@@ -16,6 +16,10 @@
     "src/main_results.py": "src/rubq_answer_form_check/evaluation/main_results.py",
     "src/analyze_nli.py": "src/rubq_answer_form_check/evaluation/analyze_nli.py",
     "src/sp_metrics.py": "src/rubq_answer_form_check/evaluation/sp_metrics.py",
-    "src/stability_k9.py": "src/rubq_answer_form_check/evaluation/stability_k9.py"
+    "src/stability_k9.py": "src/rubq_answer_form_check/evaluation/stability_k9.py",
+    "src/main_params.py": "src/rubq_answer_form_check/configs/main_params.py",
+    "src/sp_common.py": "src/rubq_answer_form_check/shared/sp_common.py",
+    "src/step1_data.py": "src/rubq_answer_form_check/data_preparation/step1_data.py",
+    "src/freeze_subsets.py": "src/rubq_answer_form_check/data_preparation/freeze_subsets.py"
   }
 }

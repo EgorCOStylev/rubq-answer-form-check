@@ -198,3 +198,7 @@ Five confidence signal and NLI modules are relocated without source edits. CPU r
 ## Evaluation relocation (stage 6.4.4)
 
 Five evaluation modules are relocated without source edits. CPU replay and tests retain the verified flat import environment. These modules are not standalone public package APIs; do not execute historical result writers against the official output directories during verification. Confidence signals and NLI relocation CI passed at `ae81153`. Evaluation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
+
+## Parameters and data preparation relocation (stage 6.4.5)
+
+Four modules are relocated without source edits. `main_params.py` retains the fixed main-analysis configuration; `sp_common.py` retains the original shared sampling and data-loading helpers and requires the staged flat imports. No generic configuration engine or dataset abstraction is introduced. `step1_data.py` and `freeze_subsets.py` remain historical scripts, not new pipeline entry points. Do not run the subset writer against tracked data or regenerate the frozen subsets during verification. Tests use read-only checks and synthetic input files outside the checkout. Evaluation relocation CPU/GPU acceptance passed in Kaggle and CI passed at `86dd849`. Parameters and data preparation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
