@@ -20,6 +20,13 @@
     "src/main_params.py": "src/rubq_answer_form_check/configs/main_params.py",
     "src/sp_common.py": "src/rubq_answer_form_check/shared/sp_common.py",
     "src/step1_data.py": "src/rubq_answer_form_check/data_preparation/step1_data.py",
-    "src/freeze_subsets.py": "src/rubq_answer_form_check/data_preparation/freeze_subsets.py"
+    "src/freeze_subsets.py": "src/rubq_answer_form_check/data_preparation/freeze_subsets.py",
+    "src/check_calculator.py": "src/rubq_answer_form_check/generation/check_calculator.py",
+    "src/sp_check_eos.py": "src/rubq_answer_form_check/generation/sp_check_eos.py",
+    "src/main_check.py": "src/rubq_answer_form_check/evaluation/main_check.py",
+    "src/main_checks.py": "src/rubq_answer_form_check/evaluation/main_checks.py",
+    "src/manual_check_table.py": "src/rubq_answer_form_check/matching/manual_check_table.py",
+    "src/manual_check_table_192.py": "src/rubq_answer_form_check/matching/manual_check_table_192.py",
+    "src/sp_select.py": "src/rubq_answer_form_check/data_preparation/sp_select.py"
   }
 }

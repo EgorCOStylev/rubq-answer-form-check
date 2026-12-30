@@ -276,3 +276,7 @@ The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` 
 ## Parameters and data preparation relocation (stage 6.4.5)
 
 `main_params.py` is stored in `src/rubq_answer_form_check/configs/` and `sp_common.py` in `src/rubq_answer_form_check/shared/`; the latter retains its mixed sampling, loading and matching dependencies. `step1_data.py` and `freeze_subsets.py` are stored in `src/rubq_answer_form_check/data_preparation/`. All four retain their original bytes. The verified flat staging mechanism preserves the historical import names. `tests/test_parameters_data_package.py` checks these relocations and read-only parameter and data helper contracts. No frozen subsets are regenerated.
+
+## Auxiliary research scripts relocation (stage 6.4.6)
+
+The remaining seven research scripts are relocated without source edits: `check_calculator.py` and `sp_check_eos.py` to `generation/`; `main_check.py` and `main_checks.py` to `evaluation/`; `manual_check_table.py` and `manual_check_table_192.py` to `matching/`; `sp_select.py` to `data_preparation/`. All 27 frozen research sources now have registered relocations. The two CLI wrappers and historical matching test remain in `src/`. These historical scripts are not public package APIs. `tests/test_auxiliary_package.py` checks all relocations and a read-only staged smoke test.
