@@ -1,7 +1,6 @@
 import json, os, sys, tempfile, unittest
 from unittest import mock
 import numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from match import match_strict
 import signals, nli_core, run_nli, analyze_nli
 

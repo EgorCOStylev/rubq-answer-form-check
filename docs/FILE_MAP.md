@@ -256,3 +256,7 @@ CPU Integrity, CPU Replay and GPU Full use the same path resolver. No research f
 | `tests/test_package_entrypoints.py` | CLI parity, package imports and lightweight import checks |
 
 Only infrastructure is moved. The 27 original research modules and all protected paths retain their existing layout at this stage.
+
+## Matching relocation (stage 6.4.1)
+
+The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` now resolve via `tests/artifact_relocations.json` to `src/rubq_answer_form_check/matching/` with unchanged source bytes. Historical references above retain their original meaning. The root `conftest.py` stages verified research sources for legacy unit tests. `tests/test_matching_package.py` checks direct package imports and legacy staging. The sensitivity module `match_robust.py` still uses a flat import and is executed via legacy staging; it is not a standalone public package API.

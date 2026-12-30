@@ -1,7 +1,6 @@
 import json, os, sys, tempfile, unittest
 from unittest import mock
 import numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import main_params as P
 import main_signals as S
 import main_results

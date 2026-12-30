@@ -1,4 +1,8 @@
 {
   "version": 1,
-  "relocations": {}
+  "relocations": {
+    "src/match.py": "src/rubq_answer_form_check/matching/match.py",
+    "src/match_192.py": "src/rubq_answer_form_check/matching/match_192.py",
+    "src/match_robust.py": "src/rubq_answer_form_check/matching/match_robust.py"
+  }
 }

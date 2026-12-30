@@ -3,7 +3,6 @@ import tempfile
 import unittest
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from rubq_answer_form_check.pipeline import replay_v2 as replay
 

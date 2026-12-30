@@ -12,3 +12,6 @@ requires-python = ">=3.13"
 where = ["src"]
 include = ["rubq_answer_form_check*"]
 namespaces = false
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"

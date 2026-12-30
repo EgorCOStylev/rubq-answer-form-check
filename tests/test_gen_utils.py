@@ -1,5 +1,4 @@
 import os, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from gen_utils import split_at_eos, question_row
 
 EOS = [151645, 151643]

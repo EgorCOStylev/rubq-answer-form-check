@@ -1,6 +1,5 @@
 import os, sys, unittest
 import numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import main_checks, analyze_nli
 from match import match_strict
 

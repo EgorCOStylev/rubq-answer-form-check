@@ -2,15 +2,9 @@
 granularity). Run on Kaggle with pymorphy3; the stemmer fallback in a bare
 sandbox gives identical outcomes on these cases.
 """
-import importlib.util
-from pathlib import Path
-
 import pytest
 
-spec = importlib.util.spec_from_file_location(
-    "match_192", Path(__file__).resolve().parents[1] / "src" / "match_192.py")
-m192 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(m192)
+from rubq_answer_form_check.matching import match_192 as m192
 
 correct = m192.correct_v2
 
