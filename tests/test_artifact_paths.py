@@ -25,7 +25,7 @@ def repo(tmp_path):
     repo = tmp_path / "repo"
     (repo / "tests").mkdir(parents=True)
     shutil.copyfile(ROOT / "tests/frozen_sha256.json", repo / "tests/frozen_sha256.json")
-    for name in paths.SOURCE_HASHES:
+    for name in set(paths.SOURCE_HASHES) | set(paths.DOCUMENT_HASHES):
         src = paths.resolve_artifact(ROOT, name, paths.load_relocations(ROOT))
         dest = repo / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -136,7 +136,7 @@ def test_gpu_reads_relocated_source(tmp_path):
     # Exercise the actual GPU preflight and copying, without importing torch.
     repo = tmp_path / "repo"
     frozen = json.loads((ROOT / "tests/frozen_sha256.json").read_text())["sha256"]
-    names = set(frozen) | set(paths.SOURCE_HASHES) | {"tests/frozen_sha256.json", paths.RELOCATION_MAP}
+    names = set(frozen) | set(paths.SOURCE_HASHES) | set(paths.DOCUMENT_HASHES) | {"tests/frozen_sha256.json", paths.RELOCATION_MAP}
     for name in names:
         dest = repo / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -150,3 +150,52 @@ def test_gpu_reads_relocated_source(tmp_path):
     gpu.prepare(run, repo, config, frozen, pip)
     assert (run / "src/match.py").read_bytes() == target.read_bytes()
     assert not (repo / ORIGINAL).exists()
+
+
+@pytest.mark.parametrize("original", sorted(paths.DOCUMENT_HASHES))
+def test_document_relocation(repo, tmp_path, original):
+    target = paths.DOCUMENT_TARGETS[original]
+    (repo / target).parent.mkdir(parents=True, exist_ok=True)
+    (repo / original).rename(repo / target)
+    write_map(repo, {original: target})
+    mapping = paths.load_relocations(repo)
+    assert paths.resolve_artifact(repo, original, mapping) == repo / target
+    stage = tmp_path / "flat"
+    stage.mkdir()
+    paths.stage_sources(repo, stage)
+    assert {p.name for p in stage.iterdir()} == {Path(p).name for p in paths.SOURCE_HASHES}
+
+
+@pytest.mark.parametrize("mode,message", [("changed", "Checksum mismatch"),
+    ("missing", "Missing protected"), ("duplicate", "Both original"),
+    ("unregistered", "Missing protected"), ("wrong_target", "Invalid relocation target")])
+def test_invalid_document_relocation(repo, mode, message):
+    original = "src/analysis_plan.md"
+    target = paths.DOCUMENT_TARGETS[original]
+    (repo / target).parent.mkdir(parents=True, exist_ok=True)
+    (repo / original).rename(repo / target)
+    write_map(repo, {original: target})
+    if mode == "changed":
+        (repo / target).write_bytes(b"changed")
+    elif mode == "missing":
+        (repo / target).unlink()
+    elif mode == "duplicate":
+        shutil.copyfile(repo / target, repo / original)
+    elif mode == "unregistered":
+        write_map(repo, {})
+    else:
+        write_map(repo, {original: "docs/research/analysis_plan.md"})
+    with pytest.raises(ValueError, match=message):
+        paths.load_relocations(repo)
+
+
+def test_complete_document_inventory():
+    mapping = paths.load_relocations(ROOT)
+    assert set(mapping) == set(paths.SOURCE_HASHES) | set(paths.DOCUMENT_HASHES)
+    assert len(paths.DOCUMENT_HASHES) == 7
+    assert {k: mapping[k] for k in paths.DOCUMENT_HASHES} == paths.DOCUMENT_TARGETS
+    frozen = json.loads((ROOT / "tests/frozen_sha256.json").read_text())["sha256"]
+    for original, digest in paths.DOCUMENT_HASHES.items():
+        assert paths.sha256(paths.resolve_artifact(ROOT, original, mapping)) == digest
+        if original in frozen:
+            assert digest == frozen[original]

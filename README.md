@@ -16,7 +16,7 @@ Research for a master's thesis on selecting confidence signals for hallucination
 | Correctness | Frozen strict v2 matching (`correct_v2`) |
 | Evaluation | Greedy answer error as positive class, AUROC, secondary metrics and cost axis |
 
-The three core signals are the sum of greedy token log-probabilities (excluding EOS), self-consistency and semantic entropy. Answer length serves as a baseline. The [analysis plan](src/analysis_plan.md) was committed before the main-run AUROC calculation and retains dated amendments and [deviations](results/main/deviations.md).
+The three core signals are the sum of greedy token log-probabilities (excluding EOS), self-consistency and semantic entropy. Answer length serves as a baseline. The [analysis plan](docs/protocol/analysis_plan.md) was committed before the main-run AUROC calculation and retains dated amendments and [deviations](results/main/deviations.md).
 
 ## Repository structure
 
@@ -62,7 +62,7 @@ Official v2 recount on 1,920 questions (6 December 2026):
 
 The paired bootstrap uses 10,000 resamples of questions, seed 20261006 and the pre-specified AUROC margin of 0.03. Both difference intervals lie below zero and cross the non-inferiority boundary of −0.03. **H3 remains not established within ±0.03.**
 
-The recount changes 56 correctness labels relative to v1. Under strict v2, 678 greedy answers are correct and 1,242 are incorrect. Generation records, NLI verdicts and signal definitions are unchanged. See the [v2 report](src/main_results_v2.md), [H3 results](results/main_v2/h3.json), [secondary metrics](results/main_v2/secondary.json), [cost axis](results/main_v2/cost_axis.json) and [sensitivity analysis](results/main_v2/sensitivity.json).
+The recount changes 56 correctness labels relative to v1. Under strict v2, 678 greedy answers are correct and 1,242 are incorrect. Generation records, NLI verdicts and signal definitions are unchanged. See the [v2 report](docs/research/main_results_v2.md), [H3 results](results/main_v2/h3.json), [secondary metrics](results/main_v2/secondary.json), [cost axis](results/main_v2/cost_axis.json) and [sensitivity analysis](results/main_v2/sensitivity.json).
 
 ### Matching validation
 
@@ -76,7 +76,7 @@ Fresh blind validation on 100 previously unused questions from the main-run pool
 
 Strict v2 remains the primary rule. Zero observed false accepts does not establish a zero false-accept probability (95% Wilson upper bound: 6.53%). Manual annotation used AI consultation and selective source checks, without viewing automatic labels. No independent second annotator was used. Earlier manual checks are development evidence.
 
-See the [matching specification and validation history](src/match_192.md), [validation metrics](results/blind_100/metrics.json) and [prospective annotation guidelines](docs/annotation_guidelines.md).
+See the [matching specification and validation history](docs/protocol/match_192.md), [validation metrics](results/blind_100/metrics.json) and [prospective annotation guidelines](docs/annotation_guidelines.md).
 
 ## Conclusions and limitations
 
@@ -86,9 +86,9 @@ The current evidence is limited to one model, one native Russian QA dataset, sho
 
 ## How to read this repository
 
-1. [Analysis plan](src/analysis_plan.md): pre-specified analysis and amendments.
-2. [Main v2 results](src/main_results_v2.md): current primary evaluation.
-3. [Matching specification](src/match_192.md): rule development and validation.
+1. [Analysis plan](docs/protocol/analysis_plan.md): pre-specified analysis and amendments.
+2. [Main v2 results](docs/research/main_results_v2.md): current primary evaluation.
+3. [Matching specification](docs/protocol/match_192.md): rule development and validation.
 4. [Experiment history](docs/EXPERIMENT_HISTORY.md): earlier experiments and the transition from v1 to v2.
 5. [File map](docs/FILE_MAP.md) and [reproducibility guide](docs/REPRODUCIBILITY.md): technical navigation.
 

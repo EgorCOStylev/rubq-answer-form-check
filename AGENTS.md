@@ -10,9 +10,9 @@ Follow the approved project plan. Do not expand the current task without explici
 
 ## 2. Sources of truth
 
-- `src/analysis_plan.md`: analysis protocol and dated amendments.
-- `src/match_192.md`: answer matching v2 specification and validation history.
-- `src/match_192.py`: frozen v2 matching implementation.
+- `docs/protocol/analysis_plan.md`: analysis protocol and dated amendments.
+- `docs/protocol/match_192.md`: answer matching v2 specification and validation history.
+- `src/rubq_answer_form_check/matching/match_192.py`: frozen v2 matching implementation.
 - `docs/annotation_guidelines.md`: semantic annotation guidelines.
 - `docs/FILE_MAP.md`: repository navigation.
 - `results/main_v2/`: official v2 evaluation results.
@@ -50,11 +50,11 @@ If sources conflict, report the discrepancy. Do not silently select or rewrite a
 
 Current directories:
 
-- `src/`: computational modules, experiment scripts and existing research documentation.
+- `src/`: computational package, compatibility CLI wrappers and historical matching tests.
 - `notebooks/`: experimental workflows and execution entry points.
 - `data/`: generation records, dataset materials and frozen subsets.
 - `results/`: evaluation outputs, validation materials and experimental provenance.
-- `docs/`: repository navigation and supporting documentation.
+- `docs/`: repository navigation, scientific protocols and research reports.
 - `tests/`: automated tests.
 
 Follow the current repository structure until an approved migration changes it.

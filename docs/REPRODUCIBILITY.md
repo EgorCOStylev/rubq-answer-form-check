@@ -107,7 +107,7 @@ This is the complete CPU test suite, including `src/test_match_192.py` and `test
 
 ### Known matching discrepancies
 
-The 29 December audit recorded 69 passing and two failing pytest cases. Both are date-related: the frozen rule accepts `860 год примерно` against `0860-01-01T00:00:00Z`, and `1991` against `1991-12-26T00:00:00Z`. `match_date_main` accepts a parsed matching year when the answer contains no month or day. The second expectation also conflicts with the wording in `src/match_192.md`, which says that a year against a full date is not automatically an error. The original module docstring and test expectations reflect a stricter policy. The approved implementation and published results remain frozen.
+The 29 December audit recorded 69 passing and two failing pytest cases. Both are date-related: the frozen rule accepts `860 год примерно` against `0860-01-01T00:00:00Z`, and `1991` against `1991-12-26T00:00:00Z`. `match_date_main` accepts a parsed matching year when the answer contains no month or day. The second expectation also conflicts with the wording in `docs/protocol/match_192.md`, which says that a year against a full date is not automatically an error. The original module docstring and test expectations reflect a stricter policy. The approved implementation and published results remain frozen.
 
 Only those two cases are marked `xfail(strict=True, raises=AssertionError)`. Their original assertions are preserved. An unexpected pass fails the suite; other exceptions are not accepted as expected failures. They remain open scientific/protocol discrepancies until explicitly resolved. Do not remove the marks or rewrite matching behavior simply to obtain a green run.
 
@@ -151,6 +151,8 @@ CPU Integrity verifies the original 78 protected artifacts and all 27 research s
 The resolver is not a general package import mechanism. Existing direct research-script invocations and historical notebook paths are unchanged while the map is empty. Migration of real files requires separate import, notebook and CLI compatibility checks. The new path mechanism has CPU unit and mocked orchestration coverage; separate exact CPU replay and manual GPU acceptance are required before treating the candidate as accepted. No full-scale GPU run is required for this step.
 
 ## Historical execution order
+
+The paths in this section describe the historical flat-layout checkout, not the current package. In particular, the original result writer still targets `src/main_results.md`; never run it against the current authoritative checkout.
 
 All generation runs on Kaggle (GPU T4, Internet on) and must be started with **Save & Run All (Commit)**. An interactive session stops with the browser, and a stopped commit run loses its outputs. The analysis of the main run (steps 8 and 9) needs no GPU. Run step 8 before step 9: the plan requires the checks before any AUROC.
 
@@ -205,4 +207,8 @@ Four modules are relocated without source edits. `main_params.py` retains the fi
 
 ## Auxiliary research scripts relocation (stage 6.4.6)
 
-The seven auxiliary scripts retain their original bytes and historical flat imports. All 27 research source relocations are registered. Never import `sp_select.py` during verification: it writes a frozen subset at import time. Never run historical annotation writers against official tables. The calculator and EOS checks require GPU dependencies; the calculator can install packages at runtime. Use disposable historical checkouts for these workflows. The new regression test checks source syntax without executing the hazardous scripts and exercises `main_checks.semantic_entropy_check` on synthetic data in a temporary directory. Parameters and data preparation relocation CI passed at `098004a`. Auxiliary relocation CPU/GPU acceptance remains pending.
+The seven auxiliary scripts retain their original bytes and historical flat imports. All 27 research source relocations are registered. Never import `sp_select.py` during verification: it writes a frozen subset at import time. Never run historical annotation writers against official tables. The calculator and EOS checks require GPU dependencies; the calculator can install packages at runtime. Use disposable historical checkouts for these workflows. The new regression test checks source syntax without executing the hazardous scripts and exercises `main_checks.semantic_entropy_check` on synthetic data in a temporary directory. Parameters and data preparation relocation CI passed at `098004a`. Auxiliary relocation CI passed at `9fece3e`; see stage 6.5 below.
+
+## Scientific document relocation (stage 6.5)
+
+The resolver now permits the seven exact document destinations listed in `DOCUMENT_TARGETS`, in addition to the original 27 source relocations. The document digests come from pre-relocation revision `9fece3e089cede110acf19c5f599f10819b03f0f`; the two already protected document digests match the unchanged 78-file inventory. Unregistered documents must retain their original path and digest. `stage_sources()` still copies exactly 27 Python sources and no documents. Data, results, notebooks and historical source bytes remain unchanged. Current protocol and research report paths are listed in the [file map](FILE_MAP.md). Older sections describe their respective checkpoints. Historical notebook references and output paths are retained; use the appropriate historical checkout in an isolated workspace. CPU/GPU acceptance of stage 6.5 remains pending. The stage 6.4.6 CI passed at `9fece3e`.

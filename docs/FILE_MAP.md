@@ -1,12 +1,12 @@
 # File map
 
-Every file of the repository grouped by stage, in the order the stages were run. Paths are relative to the repository root. For the reading order and the results see the [README](../README.md). Status and dependency notes follow the stage inventory.
+Current research file locations grouped by stage, followed by historical engineering checkpoints. Paths are relative to the repository root. For the reading order and the results see the [README](../README.md). Status and dependency notes follow the stage inventory.
 
 ## Analysis plan
 
 | File | Role |
 |---|---|
-| `src/analysis_plan.md` | Plan for the main-run analysis, fixed 2026-10-05, amendments in section 10 |
+| `docs/protocol/analysis_plan.md` | Plan for the main-run analysis, fixed 2026-10-05, amendments in section 10 |
 | `results/main/deviations.md` | Departures from the plan found while running the checks |
 
 ## Stage 0a: answer-form check
@@ -14,7 +14,7 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebooks | `notebooks/step2_generate.ipynb` (generation, GPU), `notebooks/step34_metrics.ipynb` (metrics, CPU) |
-| Code | `src/step1_data.py` (dataset statistics), `src/match.py` (strict and lemma matching, frozen), `src/metrics.py` (D1, D2, D2_sc, decision rule) |
+| Code | `src/rubq_answer_form_check/data_preparation/step1_data.py` (dataset statistics), `src/rubq_answer_form_check/matching/match.py` (strict and lemma matching, frozen), `src/rubq_answer_form_check/evaluation/metrics.py` (D1, D2, D2_sc, decision rule) |
 | Data | `data/sample_ids.json` (300 questions), `data/generations.jsonl` (greedy and 10 samples at T = 1.0) |
 | Results | `results/metrics.json`, `results/manual_check.csv` (manual check of lemma merges) |
 
@@ -23,8 +23,8 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_sampling_params.ipynb` |
-| Code | `src/sp_common.py`, `src/sp_select.py` (question draw), `src/sp_generate.py`, `src/sp_check_eos.py` (stop-condition check), `src/sp_metrics.py` |
-| Notes | `src/sampling_params.md` |
+| Code | `src/rubq_answer_form_check/shared/sp_common.py`, `src/rubq_answer_form_check/data_preparation/sp_select.py` (question draw), `src/rubq_answer_form_check/generation/sp_generate.py`, `src/rubq_answer_form_check/generation/sp_check_eos.py` (stop-condition check), `src/rubq_answer_form_check/evaluation/sp_metrics.py` |
+| Notes | `docs/research/sampling_params.md` |
 | Data | `data/sampling_params/question_ids.json`, `data/sampling_params/generations_sp.jsonl` |
 | Results | `results/sampling_params_metrics.json`, `results/sampling_params_eos_check.json` |
 
@@ -33,8 +33,8 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_core_signals.ipynb` |
-| Code | `src/signals.py` (self-consistency, tie-aware AURC and AUROC), `src/nli_core.py` (NLI logic, classes, semantic entropy), `src/run_sc.py`, `src/run_nli.py` (fills NLI matrices), `src/analyze_nli.py` (NLI and lemma agreement) |
-| Notes | `src/core_signals.md` |
+| Code | `src/rubq_answer_form_check/signals/signals.py` (self-consistency, tie-aware AURC and AUROC), `src/rubq_answer_form_check/signals/nli_core.py` (NLI logic, classes, semantic entropy), `src/rubq_answer_form_check/signals/run_sc.py`, `src/rubq_answer_form_check/signals/run_nli.py` (fills NLI matrices), `src/rubq_answer_form_check/evaluation/analyze_nli.py` (NLI and lemma agreement) |
+| Notes | `docs/research/core_signals.md` |
 | Results | `results/sc.json`, `results/nli_bare.jsonl`, `results/nli_qa.jsonl`, `results/nli_agreement.json`, `results/review_top50_bare.csv`, `results/review_top50_qa.csv` |
 
 ## LM-Polygraph calculator check
@@ -42,7 +42,7 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_calculator_check.ipynb` |
-| Code | `src/check_calculator.py` |
+| Code | `src/rubq_answer_form_check/generation/check_calculator.py` |
 | Results | `results/calculator_check.json` |
 
 ## Main run: generation
@@ -50,7 +50,7 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_main_run.ipynb` |
-| Code | `src/gen_utils.py`, `src/main_generate.py` (1920 questions, greedy and 10 samples at configuration B), `src/main_params.py` (parameters of the main run), `src/main_check.py` (generation check), `src/run_nli.py` (NLI `qa` matrices) |
+| Code | `src/rubq_answer_form_check/generation/gen_utils.py`, `src/rubq_answer_form_check/generation/main_generate.py` (1920 questions, greedy and 10 samples at configuration B), `src/rubq_answer_form_check/configs/main_params.py` (parameters of the main run), `src/rubq_answer_form_check/evaluation/main_check.py` (generation check), `src/rubq_answer_form_check/signals/run_nli.py` (NLI `qa` matrices) |
 | Data | `data/main/generations_main.jsonl` |
 | Results | `results/main_generation_check.json`, `results/main/nli_qa.jsonl` |
 
@@ -59,8 +59,8 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_main_checks.ipynb` |
-| Code | `src/main_checks.py`, `src/analyze_nli.py` |
-| Notes | `src/main_checks.md` |
+| Code | `src/rubq_answer_form_check/evaluation/main_checks.py`, `src/rubq_answer_form_check/evaluation/analyze_nli.py` |
+| Notes | `docs/research/main_checks.md` |
 | Tests | `tests/test_main_checks.py` |
 | Results | `results/main/checks.json`, `results/main/checks_lemma_free.json`, `results/main/review_top50_qa.csv` |
 
@@ -69,8 +69,8 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_main_results.ipynb` |
-| Code | `src/main_signals.py` (signals on the main data), `src/main_results.py` (H3, secondary metrics, cost axis, sensitivity), `src/match_robust.py` (corrected number and date matching, sensitivity only) |
-| Notes | `src/main_results.md` |
+| Code | `src/rubq_answer_form_check/signals/main_signals.py` (signals on the main data), `src/rubq_answer_form_check/evaluation/main_results.py` (H3, secondary metrics, cost axis, sensitivity), `src/rubq_answer_form_check/matching/match_robust.py` (corrected number and date matching, sensitivity only) |
+| Notes | `docs/research/main_results.md` |
 | Tests | `tests/test_main_signals.py` |
 | Results | `results/main/h3.json`, `results/main/secondary.json`, `results/main/cost_axis.json`, `results/main/sensitivity.json`, `results/main/auroc_vs_K.png` |
 
@@ -79,7 +79,7 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_stability_k9.ipynb` |
-| Code | `src/stability_k9.py` (amendment of 2026-10-09 in `src/analysis_plan.md`) |
+| Code | `src/rubq_answer_form_check/evaluation/stability_k9.py` (amendment of 2026-10-09 in `docs/protocol/analysis_plan.md`) |
 | Results | `results/main/stability_k9.json` |
 
 ## Matching-rule development and historical manual checks
@@ -87,8 +87,8 @@ Every file of the repository grouped by stage, in the order the stages were run.
 | Kind | Files |
 |---|---|
 | Notebooks | `notebooks/step_match_192_check.ipynb`, `notebooks/step_match_192_recheck.ipynb` (corrected harness; moved from repository root) |
-| Code | `src/freeze_subsets.py`, `src/manual_check_table.py`, `src/manual_check_table_192.py`, `src/match_192.py`, `src/test_match_192.py` |
-| Notes | `src/match_192.md` (development history and fresh validation), `docs/annotation_guidelines.md` (prospective criteria) |
+| Code | `src/rubq_answer_form_check/data_preparation/freeze_subsets.py`, `src/rubq_answer_form_check/matching/manual_check_table.py`, `src/rubq_answer_form_check/matching/manual_check_table_192.py`, `src/rubq_answer_form_check/matching/match_192.py`, `src/test_match_192.py` |
+| Notes | `docs/protocol/match_192.md` (development history and fresh validation), `docs/annotation_guidelines.md` (prospective criteria) |
 | Data | `data/subsets/manual_check_uids.json`, `data/subsets/manual_check_192_uids.json` |
 | Results | `results/manual_check_200.xlsx`, `results/manual_check_192_100.xlsx`, `results/recheck_27_11.xlsx`, `results/match_qkind_fix_27_11.json` |
 
@@ -99,7 +99,7 @@ The earlier manual checks are development evidence; the fresh validation below i
 | Kind | Files |
 |---|---|
 | Notebook | `notebooks/step_main_results_v2.ipynb` |
-| Notes | `src/main_results_v2.md` |
+| Notes | `docs/research/main_results_v2.md` |
 | Inputs | `data/main/generations_main.jsonl`, `results/main/nli_qa.jsonl` (unchanged) |
 | Results | `results/main_v2/h3.json`, `results/main_v2/secondary.json`, `results/main_v2/cost_axis.json`, `results/main_v2/sensitivity.json` |
 | Labels and provenance | `results/main_v2/labels_match192_main.jsonl`, `results/main_v2/manifest.json`, `results/main_v2/pip-freeze.txt` |
@@ -117,7 +117,7 @@ The earlier manual checks are development evidence; the fresh validation below i
 
 ## Frozen subsets for pending experiments
 
-`data/subsets/threshold_split.json` (960 calibration / 960 holdout), `data/subsets/config_a_check_uids.json` (500 questions). Procedures in `src/analysis_plan.md`; these files do not imply completed experiments.
+`data/subsets/threshold_split.json` (960 calibration / 960 holdout), `data/subsets/config_a_check_uids.json` (500 questions). Procedures in `docs/protocol/analysis_plan.md`; these files do not imply completed experiments.
 
 ## Tests
 
@@ -146,18 +146,18 @@ Status describes the role of a component, not permission to move or modify it. `
 
 | Component | Status | Notes |
 |---|---|---|
-| `src/analysis_plan.md`, `src/match_192.py`, `src/match_192.md` | canonical | Frozen protocol and implementation; matching notes also retain historical evidence |
+| `docs/protocol/analysis_plan.md`, `src/rubq_answer_form_check/matching/match_192.py`, `docs/protocol/match_192.md` | canonical | Frozen protocol and implementation; matching notes also retain historical evidence |
 | `docs/annotation_guidelines.md` | canonical | Prospective guidance, documented after validation |
 | `notebooks/step_main_results_v2.ipynb`, `results/main_v2/` | canonical | Official recount, including sensitivity outputs and provenance |
 | `notebooks/step_match_v2_blind_100*.ipynb`, `results/blind_100/`, `data/subsets/blind_100_uids.json` | canonical | Frozen sample, original annotations and current validation; original inputs are immutable |
 | `data/main/generations_main.jsonl`, `results/main/nli_qa.jsonl` | canonical, shared | Inputs to the current recount; also historical experiment artifacts |
-| `src/match.py`, `src/main_results.py`, `src/main_signals.py`, `src/main_params.py` | historical, shared | Used by current analysis workflows; v1 comparison is sensitivity evidence |
-| `src/sp_common.py`, `src/sp_generate.py`, `src/gen_utils.py`, `src/signals.py`, `src/nli_core.py`, `src/metrics.py` | shared | Reused by multiple stages; verify dataset-specific behavior before extraction |
-| `src/match_robust.py`, `results/main/sensitivity.json`, `results/main_v2/sensitivity.json` | sensitivity | Alternative specifications and comparisons |
+| `src/rubq_answer_form_check/matching/match.py`, `src/rubq_answer_form_check/evaluation/main_results.py`, `src/rubq_answer_form_check/signals/main_signals.py`, `src/rubq_answer_form_check/configs/main_params.py` | historical, shared | Used by current analysis workflows; v1 comparison is sensitivity evidence |
+| `src/rubq_answer_form_check/shared/sp_common.py`, `src/rubq_answer_form_check/generation/sp_generate.py`, `src/rubq_answer_form_check/generation/gen_utils.py`, `src/rubq_answer_form_check/signals/signals.py`, `src/rubq_answer_form_check/signals/nli_core.py`, `src/rubq_answer_form_check/evaluation/metrics.py` | shared | Reused by multiple stages; verify dataset-specific behavior before extraction |
+| `src/rubq_answer_form_check/matching/match_robust.py`, `results/main/sensitivity.json`, `results/main_v2/sensitivity.json` | sensitivity | Alternative specifications and comparisons |
 | Other v1 results under `results/main/`, `notebooks/step_main_results.ipynb`, `notebooks/step_stability_k9.ipynb` | historical | Preserve v1 outputs and stability checks |
 | Stage 0a, sampling parameters, core signals, calculator check and original generation/check notebooks and artifacts | historical | Completed stages; some files remain dependencies of later stages |
 | `notebooks/step_match_192_check.ipynb`, `notebooks/step_match_192_recheck.ipynb`, earlier manual tables and corrected-harness outputs | development, historical | Completed rule-development evidence; not the primary estimate |
-| `src/freeze_subsets.py`, `src/manual_check_table.py`, `src/manual_check_table_192.py` | development, historical | Fixed output paths; do not rerun over frozen files |
+| `src/rubq_answer_form_check/data_preparation/freeze_subsets.py`, `src/rubq_answer_form_check/matching/manual_check_table.py`, `src/rubq_answer_form_check/matching/manual_check_table_192.py` | development, historical | Fixed output paths; do not rerun over frozen files |
 | `data/subsets/manual_check_uids.json`, `data/subsets/manual_check_192_uids.json` | historical, shared | Exclusion lists for fresh validation |
 | `data/subsets/threshold_split.json`, `data/subsets/config_a_check_uids.json` | canonical | Frozen inputs for pending experiments, not completed results |
 | `tests/`, `src/test_match_192.py`, `requirements-test.txt`, `.github/workflows/cpu-checks.yml` | shared | CPU verification and byte-integrity protection; two v2 test discrepancies remain open |
@@ -205,6 +205,8 @@ The table below lists direct local imports (including imports inside functions) 
 | `tests/test_main_signals.py` | `main_params`, `main_results`, `main_signals`, `match`, `match_robust`, `signals` |
 
 ## Path and migration notes
+
+The dependency table uses historical source names. Current paths are recorded in the stage inventory above and in `tests/artifact_relocations.json`.
 
 - The current recount notebook reads saved generations and `results/main/nli_qa.jsonl` and reuses the matching and main-analysis modules at a pinned historical revision. Moving files in the current branch does not alter that revision, but new workflows must retain compatible entry points and artifact references.
 - The fresh blind evaluation uses the earlier subset UID lists to check exclusions and verifies archived inputs by hash.
@@ -280,3 +282,7 @@ The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` 
 ## Auxiliary research scripts relocation (stage 6.4.6)
 
 The remaining seven research scripts are relocated without source edits: `check_calculator.py` and `sp_check_eos.py` to `generation/`; `main_check.py` and `main_checks.py` to `evaluation/`; `manual_check_table.py` and `manual_check_table_192.py` to `matching/`; `sp_select.py` to `data_preparation/`. All 27 frozen research sources now have registered relocations. The two CLI wrappers and historical matching test remain in `src/`. These historical scripts are not public package APIs. `tests/test_auxiliary_package.py` checks all relocations and a read-only staged smoke test.
+
+## Scientific document relocation (stage 6.5)
+
+The seven scientific Markdown files now reside in `docs/protocol/` and `docs/research/`, with all original bytes preserved. The relocation map includes 27 source files and seven documents. Only Python sources are staged for legacy execution. Historical file references inside frozen documents, code and notebooks are intentionally unchanged. The historical figure reference in `docs/research/main_results.md` is resolved for readers by the [original figure](../results/main/auroc_vs_K.png). See the [protocol](protocol/analysis_plan.md), [matching specification](protocol/match_192.md), and [official recount](research/main_results_v2.md).

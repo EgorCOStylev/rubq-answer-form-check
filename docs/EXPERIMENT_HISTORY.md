@@ -2,21 +2,21 @@
 
 This document preserves the detailed narrative of the early experiments and the transition to the current strict v2 evaluation. Paths in inline code are relative to the repository root. Historical numbers describe the corresponding experiment, not current primary estimates.
 
-Source snapshot: [README at 75215da](https://github.com/EgorCOStylev/rubq-answer-form-check/blob/75215daeca2c7001ea16db50f2b0eb5dee63b8df/README.md), 8 December 2026. The [analysis plan](../src/analysis_plan.md) and its dated amendments remain authoritative.
+Source snapshot: [README at 75215da](https://github.com/EgorCOStylev/rubq-answer-form-check/blob/75215daeca2c7001ea16db50f2b0eb5dee63b8df/README.md), 8 December 2026. The [analysis plan](../docs/protocol/analysis_plan.md) and its dated amendments remain authoritative.
 
 ## Stage overview
 
 | Stage | Outcome | Files |
 |---|---|---|
-| Answer-form check (this document, up to "Deviations") | Premise rejected: D1 = 2.2%, D2_sc = 1.7% | `src/match.py`, `src/metrics.py`, `results/metrics.json` |
-| Sampling parameters | No configuration passed the pre-registered rule, B chosen outside it | `src/sp_*.py`, `src/sampling_params.md`, `results/sampling_params_*.json` |
-| Core signals | Self-consistency AUROC 0.823 on 300 questions, NLI input `qa` | `src/signals.py`, `src/nli_core.py`, `src/core_signals.md`, `results/sc.json`, `results/nli_agreement.json` |
-| LM-Polygraph calculator check | Calculator rejected for sample generation | `src/check_calculator.py`, `results/calculator_check.json` |
-| Main run | 1920 questions, greedy plus 10 samples at B, reproduces earlier stages | `src/main_generate.py`, `src/main_check.py`, `data/main/`, `results/main/` |
-| Checks before AUROC (stage A) | Semantic entropy finite on all 1920 questions, lemma and NLI diverge on 7.5% of pairs | `src/analyze_nli.py`, `src/main_checks.md`, `results/main/` |
-| Main analysis (stage B, historical v1) | H3 not established within ±0.03: AUROC 0.825 against 0.788 and 0.788 | `src/main_results.py`, `src/main_results.md`, `results/main/h3.json` |
-| Official recount (v2) | H3 not established within ±0.03 | `src/main_results_v2.md`, `results/main_v2/` |
-| Fresh blind validation | Strict v2: 6/98 disagreements | `src/match_192.md`, `results/blind_100/` |
+| Answer-form check (this document, up to "Deviations") | Premise rejected: D1 = 2.2%, D2_sc = 1.7% | `src/rubq_answer_form_check/matching/match.py`, `src/rubq_answer_form_check/evaluation/metrics.py`, `results/metrics.json` |
+| Sampling parameters | No configuration passed the pre-registered rule, B chosen outside it | sampling modules in `generation/`, `shared/`, `data_preparation/` and `evaluation/` (see [file map](FILE_MAP.md)), `docs/research/sampling_params.md`, `results/sampling_params_*.json` |
+| Core signals | Self-consistency AUROC 0.823 on 300 questions, NLI input `qa` | `src/rubq_answer_form_check/signals/signals.py`, `src/rubq_answer_form_check/signals/nli_core.py`, `docs/research/core_signals.md`, `results/sc.json`, `results/nli_agreement.json` |
+| LM-Polygraph calculator check | Calculator rejected for sample generation | `src/rubq_answer_form_check/generation/check_calculator.py`, `results/calculator_check.json` |
+| Main run | 1920 questions, greedy plus 10 samples at B, reproduces earlier stages | `src/rubq_answer_form_check/generation/main_generate.py`, `src/rubq_answer_form_check/evaluation/main_check.py`, `data/main/`, `results/main/` |
+| Checks before AUROC (stage A) | Semantic entropy finite on all 1920 questions, lemma and NLI diverge on 7.5% of pairs | `src/rubq_answer_form_check/evaluation/analyze_nli.py`, `docs/research/main_checks.md`, `results/main/` |
+| Main analysis (stage B, historical v1) | H3 not established within ±0.03: AUROC 0.825 against 0.788 and 0.788 | `src/rubq_answer_form_check/evaluation/main_results.py`, `docs/research/main_results.md`, `results/main/h3.json` |
+| Official recount (v2) | H3 not established within ±0.03 | `docs/research/main_results_v2.md`, `results/main_v2/` |
+| Fresh blind validation | Strict v2: 6/98 disagreements | `docs/protocol/match_192.md`, `results/blind_100/` |
 
 The analysis plan was committed on 5 October 2026, before AUROC or AURC was computed on main-run data. Stage A checks (5bdbf71, 63e17eb) preceded stage B (ac016d9). The [v1 release](https://github.com/EgorCOStylev/rubq-answer-form-check/releases/tag/main-results-v1) preserves the original analysis.
 
@@ -41,7 +41,7 @@ Before building on this premise, we measured whether it holds. The metrics, thre
 | Greedy | `max_new_tokens=16`, `repetition_penalty=1.0` |
 | Samples | 10 per question, `T=1.0`, `top_p=1.0`, `top_k=0`, seed = 42·10⁵ + uid. Qwen's default `generation_config` (T=0.7, top_p=0.8, top_k=20, rep. 1.05) is explicitly overridden |
 
-**Matching** (`src/match.py`, frozen before the metrics were computed). Both functions apply the same preprocessing: keep the first line only, strip accents, lowercase, replace ё with е, turn punctuation into spaces.
+**Matching** (`src/rubq_answer_form_check/matching/match.py`, frozen before the metrics were computed). Both functions apply the same preprocessing: keep the first line only, strip accents, lowercase, replace ё with е, turn punctuation into spaces.
 
 - `match_strict`: exact string equality with the reference label or any alias (`wd_names.ru/en`, `wp_names`).
 - `match_lemma`: equality of the lemma multisets from pymorphy3, after removing a fixed list of 31 prepositions and conjunctions.
@@ -102,7 +102,7 @@ If a CI crosses a threshold, this is recorded and the more cautious decision is 
 
 ## Later stage: sampling parameters
 
-The noisy samples above motivated a pre-registered choice of sampling parameters for the main run (details in `src/sampling_params.md`). Four configurations were compared on 100 questions drawn with seed 20261004 from the 300 of the check (`data/sampling_params/question_ids.json`), 10 samples each, same prompt and `max_new_tokens=16`. Configuration A is taken from `data/generations.jsonl`.
+The noisy samples above motivated a pre-registered choice of sampling parameters for the main run (details in `docs/research/sampling_params.md`). Four configurations were compared on 100 questions drawn with seed 20261004 from the 300 of the check (`data/sampling_params/question_ids.json`), 10 samples each, same prompt and `max_new_tokens=16`. Configuration A is taken from `data/generations.jsonl`.
 
 | | T | top_k | top_p |
 |---|---|---|---|
@@ -122,11 +122,11 @@ The noisy samples above motivated a pre-registered choice of sampling parameters
 
 Greedy accuracy on the same 100 questions is 31.0%. **No configuration passed the threshold, so the rule selects nothing** (`picked: null` in `results/sampling_params_metrics.json`). B exceeds the threshold by 0.4 pp, within the confidence interval. B was chosen for the main run by the owner outside the rule, and the report records it as such.
 
-**Stop-condition check** (`src/sp_check_eos.py`, 20 questions from the LM-Polygraph check, 1000 samples per condition, T = 1.0, top_k = 0, top_p = 1.0). Samples that continue the chat after a junk token (`<|im_start|>` or `<|endoftext|>` before the end of the answer) occur without `min_new_tokens`: 0.8% with the earlier LM-Polygraph prompt and 3.3% with this prompt. `min_new_tokens=2`, which LM-Polygraph 0.7.0 sets in its sampling calculator, raises these to 1.3% and 5.0% and removes all one-token answers (5.4-5.6% without it). The main mechanism is a junk token drawn from the full vocabulary, followed by `\n<|im_start|>`.
+**Stop-condition check** (`src/rubq_answer_form_check/generation/sp_check_eos.py`, 20 questions from the LM-Polygraph check, 1000 samples per condition, T = 1.0, top_k = 0, top_p = 1.0). Samples that continue the chat after a junk token (`<|im_start|>` or `<|endoftext|>` before the end of the answer) occur without `min_new_tokens`: 0.8% with the earlier LM-Polygraph prompt and 3.3% with this prompt. `min_new_tokens=2`, which LM-Polygraph 0.7.0 sets in its sampling calculator, raises these to 1.3% and 5.0% and removes all one-token answers (5.4-5.6% without it). The main mechanism is a junk token drawn from the full vocabulary, followed by `\n<|im_start|>`.
 
 ## Later stage: core signals
 
-Details in `src/core_signals.md`, computed on the 300 questions of the check (T = 1.0).
+Details in `docs/research/core_signals.md`, computed on the 300 questions of the check (T = 1.0).
 
 **Self-consistency** is one minus the share of the largest group of samples under the lemma match. It takes 10 distinct values on 10 samples, so the AURC uses the exact expectation over random order inside tied scores (tie-aware). Error rate of the greedy answer 69.7% (209 / 300). AUROC against greedy error 0.823 [0.774, 0.867]. AURC 0.490 [0.415, 0.567]; the best and worst order inside ties give 0.422 and 0.578, the ideal ranking 0.336 and the random one 0.697.
 
@@ -143,7 +143,7 @@ The paired difference `qa` minus `bare` is -2.7 pp [-3.7, -1.9], so by the pre-r
 
 ## Later stage: LM-Polygraph calculator check
 
-Can `SamplingGenerationCalculator` from LM-Polygraph 0.7.0 generate the samples of the main run? `src/check_calculator.py` compares it with `model.generate` without `min_new_tokens` at configuration B, on 20 questions with 3 repeats (600 samples per side).
+Can `SamplingGenerationCalculator` from LM-Polygraph 0.7.0 generate the samples of the main run? `src/rubq_answer_form_check/generation/check_calculator.py` compares it with `model.generate` without `min_new_tokens` at configuration B, on 20 questions with 3 repeats (600 samples per side).
 
 | | One-token answers | Samples with `<\|im_start\|>` or `<\|endoftext\|>` | Reached 16 tokens | Without eos |
 |---|---|---|---|---|
@@ -154,7 +154,7 @@ The calculator's minimum sample length is 2 tokens. It forces answers like «1»
 
 ## Later stage: main run
 
-`src/main_generate.py` runs all 1920 answerable questions: the same prompt and greedy settings as above, and 10 samples at configuration B (T = 0.7, top_k = 0, top_p = 0.95) without `min_new_tokens`, seed = 42·10⁵ + uid. It stores the token ids, the log-probabilities of every token under the model's own distribution (before temperature and top-p), the log-probability of the eos token and a flag whether generation stopped on eos. It resumes from the file on disk and takes about 1 h 55 min on a T4. `src/run_nli.py` then fills the `qa` NLI matrices for all samples (about 2 minutes on GPU). `src/main_check.py` writes `results/main_generation_check.json`.
+`src/rubq_answer_form_check/generation/main_generate.py` runs all 1920 answerable questions: the same prompt and greedy settings as above, and 10 samples at configuration B (T = 0.7, top_k = 0, top_p = 0.95) without `min_new_tokens`, seed = 42·10⁵ + uid. It stores the token ids, the log-probabilities of every token under the model's own distribution (before temperature and top-p), the log-probability of the eos token and a flag whether generation stopped on eos. It resumes from the file on disk and takes about 1 h 55 min on a T4. `src/rubq_answer_form_check/signals/run_nli.py` then fills the `qa` NLI matrices for all samples (about 2 minutes on GPU). `src/rubq_answer_form_check/evaluation/main_check.py` writes `results/main_generation_check.json`.
 
 | Check | Result |
 |---|---|
@@ -169,7 +169,7 @@ The calculator's minimum sample length is 2 tokens. It forces answers like «1»
 
 The log-probability lists have the same length as the token lists in every row, and there are no NaN or positive values. The 20 questions of the calculator check were not representative: one-token answers are 2.2% over all questions against 5.0% there.
 
-The checks before AUROC (stage A) and the H3 analysis (stage B) are described in [How to read this repository](../README.md#how-to-read-this-repository) and in `src/main_checks.md` and `src/main_results.md`.
+The checks before AUROC (stage A) and the H3 analysis (stage B) are described in [How to read this repository](../README.md#how-to-read-this-repository) and in `docs/research/main_checks.md` and `docs/research/main_results.md`.
 
 **Not done yet.** Abstention threshold calibration and holdout evaluation, configuration-A robustness check, measured inference costs, a second model and a run on translated data. p(True) and verbalized confidence remain separate extensions. The manual checks and official v2 recount are complete; see the current status above. The threshold selection criterion must be recorded before threshold computation.
 
@@ -179,6 +179,6 @@ The earlier manual checks on 192 and 100 answers were used to develop and debug 
 
 On 6 December 2026 the official recount used strict v2 labels for all 1,920 questions, with 56 changes relative to v1. The H3 outcome remains not established within ±0.03. The original generation and NLI artifacts were reused.
 
-On 7 December a fresh blind validation compared v1, v2 strict and v2 soft against 98 defined manual labels from 100 previously unused questions. Strict v2 disagreed on 6/98, with 0/55 false accepts and 6/43 false rejects. The primary validation uses this fresh sample. See [matching history](../src/match_192.md), [v2 results](../src/main_results_v2.md) and [validation outputs](../results/blind_100/).
+On 7 December a fresh blind validation compared v1, v2 strict and v2 soft against 98 defined manual labels from 100 previously unused questions. Strict v2 disagreed on 6/98, with 0/55 false accepts and 6/43 false rejects. The primary validation uses this fresh sample. See [matching history](../docs/protocol/match_192.md), [v2 results](../docs/research/main_results_v2.md) and [validation outputs](../results/blind_100/).
 
 See the [current README](../README.md) for current results and the [reproducibility guide](REPRODUCIBILITY.md) for execution instructions.

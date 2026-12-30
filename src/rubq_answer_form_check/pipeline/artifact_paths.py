@@ -1,4 +1,4 @@
-"""Explicit, hash-preserving relocations of frozen research source files."""
+"""Explicit, hash-preserving relocations of frozen research sources and documents."""
 import hashlib
 import json
 import shutil
@@ -36,6 +36,26 @@ SOURCE_HASHES = {
     'src/step1_data.py': '56f384de4a90bcee7fec23471147b7f6252c681d9a643fa1184beeffd77ca47d',
 }
 
+
+# Documentation digests from the published pre-relocation revision 9fece3e.
+DOCUMENT_HASHES = {
+    'src/analysis_plan.md': '2c789aee83d43a658479b6b089971e905cd83b4ab611e929cea4260d814535ba',
+    'src/match_192.md': '15132a18978fd9e030a22a5e3268bd4bff5b70bcb4f775ec6fae996362eef20e',
+    'src/core_signals.md': 'e52bbd430a1ff6b7001acbed1e623b138e14f3a4aa391d6dacfda41065c7c90e',
+    'src/sampling_params.md': '7437fecf91903e5268626bd2c7309d9e5feee20b5ce569e67eeb09a84037595f',
+    'src/main_checks.md': 'ad59dd442b6bc9cfd14ff4013c65aff5509e9e22a32dcb7b6561549bc74b462b',
+    'src/main_results.md': '66f60098391d6c6bdb60aaf51326ece3d0bdbc280d5db7587fa05b1ea017f41e',
+    'src/main_results_v2.md': '17de007983d5bc5c16d3c95420bc0380aa396e80d78b86c44a845483265d01bd',
+}
+DOCUMENT_TARGETS = {
+    'src/analysis_plan.md': 'docs/protocol/analysis_plan.md',
+    'src/match_192.md': 'docs/protocol/match_192.md',
+    'src/core_signals.md': 'docs/research/core_signals.md',
+    'src/sampling_params.md': 'docs/research/sampling_params.md',
+    'src/main_checks.md': 'docs/research/main_checks.md',
+    'src/main_results.md': 'docs/research/main_results.md',
+    'src/main_results_v2.md': 'docs/research/main_results_v2.md',
+}
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -100,15 +120,25 @@ def load_relocations(repo):
     relocations = payload["relocations"]
     targets = set()
     for original, target in relocations.items():
-        if original not in SOURCE_HASHES:
+        if original not in SOURCE_HASHES and original not in DOCUMENT_HASHES:
             raise ValueError(f"Relocation not permitted: {original}")
         p = relative_path(target)
-        if p.parts[:2] != ("src", "rubq_answer_form_check") or len(p.parts) < 3 or p.name != PurePosixPath(original).name:
+        if original in DOCUMENT_TARGETS:
+            valid = target == DOCUMENT_TARGETS[original]
+        else:
+            valid = (p.parts[:2] == ("src", "rubq_answer_form_check")
+                     and len(p.parts) >= 3 and p.name == PurePosixPath(original).name)
+        if not valid:
             raise ValueError(f"Invalid relocation target: {target}")
         if target.casefold() in targets:
             raise ValueError(f"Duplicate relocation target: {target}")
         targets.add(target.casefold())
-        require_hash(resolve_artifact(repo, original, relocations), SOURCE_HASHES[original])
+        require_hash(resolve_artifact(repo, original, relocations),
+                     (SOURCE_HASHES if original in SOURCE_HASHES else DOCUMENT_HASHES)[original])
+    # Also verify documents that have not yet been registered as moved.
+    for original, digest in DOCUMENT_HASHES.items():
+        if original not in relocations:
+            require_hash(resolve_artifact(repo, original, relocations), digest)
     return relocations
 
 

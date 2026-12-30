@@ -27,6 +27,13 @@
     "src/main_checks.py": "src/rubq_answer_form_check/evaluation/main_checks.py",
     "src/manual_check_table.py": "src/rubq_answer_form_check/matching/manual_check_table.py",
     "src/manual_check_table_192.py": "src/rubq_answer_form_check/matching/manual_check_table_192.py",
-    "src/sp_select.py": "src/rubq_answer_form_check/data_preparation/sp_select.py"
+    "src/sp_select.py": "src/rubq_answer_form_check/data_preparation/sp_select.py",
+    "src/analysis_plan.md": "docs/protocol/analysis_plan.md",
+    "src/match_192.md": "docs/protocol/match_192.md",
+    "src/core_signals.md": "docs/research/core_signals.md",
+    "src/sampling_params.md": "docs/research/sampling_params.md",
+    "src/main_checks.md": "docs/research/main_checks.md",
+    "src/main_results.md": "docs/research/main_results.md",
+    "src/main_results_v2.md": "docs/research/main_results_v2.md"
   }
 }
