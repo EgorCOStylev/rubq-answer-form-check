@@ -18,18 +18,20 @@ Research for a master's thesis on selecting confidence signals for hallucination
 
 The three core signals are the sum of greedy token log-probabilities (excluding EOS), self-consistency and semantic entropy. Answer length serves as a baseline. The [analysis plan](docs/protocol/analysis_plan.md) was committed before the main-run AUROC calculation and retains dated amendments and [deviations](results/main/deviations.md).
 
+**Engineering status (30 December 2026):** the original research modules and scientific records are preserved. CPU verification, exact v2 replay and isolated GPU smoke workflows are available. See [verification and limitations](docs/REPRODUCIBILITY.md#engineering-verification).
+
 ## Repository structure
 
 ```text
 ├── data/             generations and frozen subsets
-├── notebooks/        experiment entry points
-├── src/              computation and research protocols
+├── notebooks/        preserved experimental notebooks
+├── src/              package, CLI wrappers and matching tests
 ├── results/
 │   ├── main/         historical v1 outputs and shared NLI input
 │   ├── main_v2/      official v2 results
 │   └── blind_100/    fresh matching validation
-├── docs/             navigation and reproduction guides
-├── tests/            CPU unit tests
+├── docs/             protocols, research reports and guides
+├── tests/            CPU tests and integrity inventories
 ├── AGENTS.md         contribution conventions
 └── requirements.txt
 ```
@@ -42,11 +44,13 @@ The current results can be inspected directly from the preserved artifacts. The 
 
 | Workflow | Entry point | Environment |
 |---|---|---|
-| Main experiment and NLI | [Main run](notebooks/step_main_run.ipynb) | Kaggle GPU |
-| Official v2 metrics replay | [Main results v2](notebooks/step_main_results_v2.ipynb) | Kaggle CPU |
-| Fresh matching validation | [Blind-100 evaluation](notebooks/step_match_v2_blind_100_evaluation.ipynb) | Kaggle CPU |
+| CPU integrity | `python -m pytest -q -rxX` | Python 3.13 |
+| Exact official v2 replay | [replay CLI](src/replay_v2.py) | CPU, no model weights |
+| New generation and NLI | [GPU CLI](src/run_gpu.py) | Linux/CUDA; five-question smoke verified |
+| Historical official v2 recount | [Main results v2](notebooks/step_main_results_v2.ipynb) | Kaggle CPU, pinned checkout |
+| Fresh matching validation | [Blind-100 evaluation](notebooks/step_match_v2_blind_100_evaluation.ipynb) | Kaggle CPU, pinned checkout |
 
-Detailed instructions, frozen revisions, archived input names and testing limitations are in the [reproducibility guide](docs/REPRODUCIBILITY.md). Keep reproduced outputs separate from published results.
+Detailed instructions, frozen revisions, archived input names and testing limitations are in the [reproducibility guide](docs/REPRODUCIBILITY.md). Keep reproduced outputs separate from published results. The GPU CLI does not evaluate new inference outputs. Historical notebooks are not all runnable against current `main`; consult the guide before executing them.
 
 ## Results
 

@@ -2,13 +2,13 @@
 
 This guide documents existing workflows. CPU integrity checks and a GitHub Actions workflow are defined below. The standalone CPU replay has passed its separate Kaggle acceptance run. The isolated GPU CLI has passed its separate Kaggle T4 acceptance run. Run experiments in separate working copies and never replace frozen inputs or published outputs with reproduced files.
 
-## Existing execution modes
+## Execution modes
 
 | Mode | Current availability |
 |---|---|
 | CPU integrity checks | Automated CPU tests, frozen-file hashes, manifest checks and UID/schema validation |
 | CPU metrics replay | Verified standalone v2 CLI; official v2 and blind-validation notebooks in Kaggle |
-| GPU experiment | Verified five-question generation/QA-NLI CLI; historical notebooks retained |
+| GPU experiment | Verified five-question generation/QA-NLI CLI; full-scale run untested |
 
 ## Official v2 metrics replay
 
@@ -100,6 +100,7 @@ From the repository root with Python 3.13:
 
 ```bash
 python -m pip install -r requirements-test.txt
+python -m pip install --no-deps -e .
 python -m pytest -q -rxX
 ```
 
@@ -119,36 +120,42 @@ The integrity suite also checks all 18 repository-local file entries in the two 
 
 `requirements-test.txt` pins direct CPU-test dependencies separately from the existing `requirements.txt` and historical environment snapshots. It is not a full dependency lockfile or an exact reproduction of the experiment environment. The preparation run used Python 3.13.5 and the pinned numeric/test library versions, but pymorphy3 and its dictionaries were unavailable locally, so matching tests used their existing fallback. The CI specification includes the historical morphological package versions; the first GitHub Actions run (52598124615) completed successfully on 29 December 2026.
 
-## Engineering checkpoint before file migration
+## Package entry points and protected paths
 
-The pre-migration checkpoint is commit `3acfd1ad5b0cff58eda7d8ed3d1b67c10528fdab`, plus this documentation-only update. Compared with baseline `75215daeca2c7001ea16db50f2b0eb5dee63b8df`, the checkpoint has 129 tracked files (116 originally), no removed files and 78 unchanged protected blobs. Only three original files differ: README, the file map and the two strict expected-failure marks in the matching tests. The historical tag `main-results-v1` points to `1cdb0b2d2b3381df22122e86d67bf8c7c4c4919f` at the checkpoint.
+Install the project in editable mode from the repository root after selecting the appropriate requirements file:
 
-Acceptance evidence (external report archives, not tracked in the repository):
+```bash
+python -m pip install --no-deps -e .
+python -m rubq_answer_form_check.pipeline.replay_v2 --help
+python -m rubq_answer_form_check.pipeline.run_gpu --help
+```
 
-| Report | SHA-256 |
+The compatibility commands `python src/replay_v2.py` and `python src/run_gpu.py` use the same implementations. The package requires its checkout and protected artifacts; standalone wheel deployment is not supported. Imports of the CLI modules do not load models. Historical research scripts retain flat imports and are staged in an isolated workspace by the CLI or pytest. They are not a general public package API.
+
+The [relocation map](../tests/artifact_relocations.json) registers all 27 original Python sources and seven scientific Markdown documents. The [resolver](../src/rubq_answer_form_check/pipeline/artifact_paths.py) verifies the unchanged 78-file inventory, source and document digests, and explicit paths. It rejects missing or duplicate locations, invalid targets, symlinks in protected paths, duplicate JSON keys and byte mismatches. Only Python sources are staged. The `.gitattributes` rule preserves the original line endings of the analysis plan. Keep historical paths in frozen documents, notebooks and manifests unchanged. Resume GPU runs with their original checkout and environment; the resolver, map and wrapper hashes are part of provenance.
+
+## Engineering verification
+
+The engineering regression checkpoint is [`c4284a5`](https://github.com/EgorCOStylev/rubq-answer-form-check/tree/c4284a5aeee328a2f8174ad79573865217832914), with [successful CPU CI](https://github.com/EgorCOStylev/rubq-answer-form-check/actions/runs/52770883245). Compared with baseline `75215daeca2c7001ea16db50f2b0eb5dee63b8df`, 74 original files retain their original paths and bytes, 34 are relocated with identical Git blobs (27 sources and seven documents), and eight are modified (documentation, gitignore and tests). No original file is lost; 37 files are added. The `main-results-v1` tag still points to `1cdb0b2d2b3381df22122e86d67bf8c7c4c4919f`.
+
+External acceptance reports (retain separately; not tracked in the repository):
+
+| Archive | SHA-256 |
 |---|---|
 | `v2_control_e7g0pc0x_cli_report.zip` | `dd63373bd751262716891447cbe8243fa4da588b12a48be06d9f6dfcceb1ebac` |
 | `gpu_cli_acceptance_xheqybvo_report.zip` | `01a60d600dace248e679a8955ba1dd98d805e61ec80210c5562759eaab726fdd` |
+| `stage65_cpu_1xd6iqiv_report.zip` | `bae4ea6ff0bda3d456a71f99ebcea4687b29138ce9a9034b20b35da1611575ea` |
+| `stage65_gpu_ssmdg3cb_report.zip` | `375033b8eadb8d2eb22cc9b02d503d31f246b2a846ddff79e5819da86c17c51f` |
 
-The CPU report outputs were compared byte for byte with the original five published files; the GPU report output hashes and the tested candidate hashes were independently checked. The published GPU candidate files and CPU runner/requirements match the accepted local candidate Git blobs. Preserve the external reports separately for audit. The GPU test verifies bounded execution and normal resume after a time-budget exit, not a hard crash during a JSONL write. The full 1920-question GPU run and independent no-CUDA acceptance session were not performed. Historical model revisions remain unknown, and evaluation of new inference outputs is outside this checkpoint. The two matching discrepancies remain open.
+The latest CPU and GPU reports use the stage 6.5 candidate based on `9fece3e089cede110acf19c5f599f10819b03f0f`. The report archives and listed output digests were checked, and the CPU replay outputs match all five published official files byte for byte. The later line-ending correction restored the original protocol blob; it did not change inference or replay algorithms. The GPU smoke covers five questions and a completed no-op rerun. Earlier acceptance covers controlled time-budget resume, not a hard crash during a JSONL write. The full 1920-question GPU CLI run, exact historical GPU determinism and independent no-CUDA acceptance remain unverified. The two strict expected failures remain open. No new scientific conclusions follow from engineering acceptance.
 
-During file migration, preserve historical manifests and their original path semantics, carry forward frozen content digests rather than recalculating a baseline from edited files, and review hard-coded path and hash dependencies in both CLI entry points. Run CPU integrity checks after each logical move; require exact CPU replay before accepting changes affecting its paths or dependencies. Re-run GPU smoke acceptance when inference orchestration or its path contracts change. Do not start a full GPU run solely for migration.
+Routine documentation changes need link, diff and integrity checks. Changes to source paths or replay contracts require relevant regression checks; GPU smoke is required when inference orchestration or its path contracts change. Do not start full inference solely for engineering verification.
 
-## Controlled source relocation (stage 6.2)
+## Historical notebook compatibility
 
-The [historical checksum inventory](../tests/frozen_sha256.json) is unchanged and its own digest is verified before resolving any move. [artifact_paths.py](../src/rubq_answer_form_check/pipeline/artifact_paths.py) also retains the 27 source digests from the accepted CPU replay at `0157d1d394bd4e82d27add01b127dbae4b30b0d4`. The [relocation map](../tests/artifact_relocations.json) starts empty. It is an explicit versioned mapping of historical source paths to approved new repository-relative paths. Only those 27 Python files may be registered at this stage, and their filenames must remain unchanged within `src/rubq_answer_form_check/`. Data, results, notebooks and historical documentation retain their original paths.
+Three notebooks explicitly pin `8cd529b1334673b4a9e1f7282fe908929ab5002a`: `step_main_results_v2.ipynb`, `step_match_v2_blind_100.ipynb` and `step_match_v2_blind_100_evaluation.ipynb`. Their recorded dataset and environment constraints still apply.
 
-For example, after an approved move of `src/match.py`:
-
-```json
-{"version": 1, "relocations": {"src/match.py": "src/rubq_answer_form_check/matching/match.py"}}
-```
-
-This is an example, not an actual registered relocation. Never update historical digests to accommodate changed content. Missing files, conflicting old and new locations, unregistered moves, invalid targets, symlinks, duplicate JSON keys and byte mismatches are rejected. The complete map is validated before use; no basename search or fallback to a different file is performed.
-
-CPU Integrity verifies the original 78 protected artifacts and all 27 research source digests. CPU Replay verifies and copies the original source bytes into an external temporary directory for the legacy flat imports; the numerical functions and official data paths are unchanged. GPU Full resolves the same registered source locations before copying its seven required modules into the existing external run layout. Both CLI manifests record the relocation-map and resolver digests. The changed runner and checkpoint configuration deliberately do not resume runs created with the earlier runner revision; finish those runs using the original checkout and environment.
-
-The resolver is not a general package import mechanism. Existing direct research-script invocations and historical notebook paths are unchanged while the map is empty. Migration of real files requires separate import, notebook and CLI compatibility checks. The new path mechanism has CPU unit and mocked orchestration coverage; separate exact CPU replay and manual GPU acceptance are required before treating the candidate as accepted. No full-scale GPU run is required for this step.
+Nine notebooks clone the repository without a pinned revision and rely on the former flat `src/` layout: `step_calculator_check`, `step_core_signals`, `step_main_checks`, `step_main_results`, `step_main_run`, `step_match_192_check`, `step_match_192_recheck`, `step_sampling_params` and `step_stability_k9` (all `.ipynb`). Do not execute these unchanged against current `main`. In a disposable copy, select the experiment's historical revision before executing its cells. [`6a99cdb`](https://github.com/EgorCOStylev/rubq-answer-form-check/tree/6a99cdb37819f2d77ef0a7418fa19bad2598a691) is the last flat-layout checkpoint and a path-compatibility reference, not proof of exact historical reproduction. The two early notebooks `step2_generate.ipynb` and `step34_metrics.ipynb` clone RuBQ rather than this repository. Notebook verification was static only; historical execution and notebook reorganization are deferred.
 
 ## Historical execution order
 
@@ -170,45 +177,3 @@ All generation runs on Kaggle (GPU T4, Internet on) and must be started with **S
 These instructions describe historical workflows. Run them only in disposable copies, preferably using the appropriate historical revision. Several scripts write directly into tracked data and result paths. The earlier matching-development notebooks are retained in [notebooks](../notebooks/) and must not be used to overwrite original manual annotations.
 
 For details of the earlier results see [experiment history](EXPERIMENT_HISTORY.md).
-
-## Package entry points (stage 6.3)
-
-Install the project in editable mode from the repository root, after selecting the appropriate requirements file:
-
-```bash
-python -m pip install --no-deps -e .
-python -m rubq_answer_form_check.pipeline.replay_v2 --help
-python -m rubq_answer_form_check.pipeline.run_gpu --help
-```
-
-The original commands `python src/replay_v2.py` and `python src/run_gpu.py` remain supported. Both interfaces use the same implementations. The package still requires its checkout and protected artifacts; a standalone wheel deployment is not supported. No model or dataset is downloaded on import. The CPU CI installs the package and checks both module entry points outside the checkout. At stage 6.3 research modules remained unchanged in their original locations. The source path resolver is now in the pipeline package; provenance records its actual implementation hash. Resume an existing GPU run on its original revision and environment, because its wrapper hash and checkout provenance are part of the compatibility check. Stage 6.3 GPU and exact replay acceptance passed in Kaggle; CI passed at `6a99cdb`.
-
-## Matching relocation (stage 6.4.1)
-
-Three matching modules are stored under `src/rubq_answer_form_check/matching/` and retain their original SHA-256 values. The supported pipeline commands still stage the verified flat sources. The root pytest configuration stages those same sources for legacy unit tests; pytest importlib mode prevents collection from shadowing the staged modules with the remaining flat files; use `python -m pytest -q -rxX` rather than direct unittest discovery. New code can import `rubq_answer_form_check.matching.match` and `rubq_answer_form_check.matching.match_192` after editable installation. The frozen sensitivity module `match_robust.py` still imports `match` by its original flat name; use the historical staged execution path, not a standalone package import. No global import aliases are installed by the package.
-
-Historical notebooks and direct legacy script invocations that require the old flat paths must use the appropriate pre-migration checkout (the last flat-layout checkpoint is `6a99cdb37819f2d77ef0a7418fa19bad2598a691`; earlier pinned revisions take precedence). This does not claim that every historical notebook has been rerun. CPU/GPU acceptance of the matching relocation is pending.
-
-## Generation relocation (stage 6.4.2)
-
-The three generation modules are relocated without source edits. The GPU runner stages the same verified flat source layout, preserving prompts, model pins, sampling and EOS handling. Only `gen_utils` is exposed for direct package use; the original inference scripts still require the staged environment. `sp_common.py` remains at its original path. Matching relocation acceptance passed in Kaggle and CI passed at `0b7103e`. Generation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
-
-## Confidence signals and NLI relocation (stage 6.4.3)
-
-Five confidence signal and NLI modules are relocated without source edits. CPU replay and legacy tests use the verified flat source stage; GPU inference copies the original NLI sources through the same resolver. The historical imports remain unchanged, so direct imports of the frozen signal modules from the package are not supported as a public API. Generation relocation CPU/GPU acceptance passed in Kaggle and CI passed at `4b5b4c9`. Confidence signals and NLI relocation acceptance remains pending. Historical notebook execution policy is unchanged.
-
-## Evaluation relocation (stage 6.4.4)
-
-Five evaluation modules are relocated without source edits. CPU replay and tests retain the verified flat import environment. These modules are not standalone public package APIs; do not execute historical result writers against the official output directories during verification. Confidence signals and NLI relocation CI passed at `ae81153`. Evaluation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
-
-## Parameters and data preparation relocation (stage 6.4.5)
-
-Four modules are relocated without source edits. `main_params.py` retains the fixed main-analysis configuration; `sp_common.py` retains the original shared sampling and data-loading helpers and requires the staged flat imports. No generic configuration engine or dataset abstraction is introduced. `step1_data.py` and `freeze_subsets.py` remain historical scripts, not new pipeline entry points. Do not run the subset writer against tracked data or regenerate the frozen subsets during verification. Tests use read-only checks and synthetic input files outside the checkout. Evaluation relocation CPU/GPU acceptance passed in Kaggle and CI passed at `86dd849`. Parameters and data preparation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
-
-## Auxiliary research scripts relocation (stage 6.4.6)
-
-The seven auxiliary scripts retain their original bytes and historical flat imports. All 27 research source relocations are registered. Never import `sp_select.py` during verification: it writes a frozen subset at import time. Never run historical annotation writers against official tables. The calculator and EOS checks require GPU dependencies; the calculator can install packages at runtime. Use disposable historical checkouts for these workflows. The new regression test checks source syntax without executing the hazardous scripts and exercises `main_checks.semantic_entropy_check` on synthetic data in a temporary directory. Parameters and data preparation relocation CI passed at `098004a`. Auxiliary relocation CI passed at `9fece3e`; see stage 6.5 below.
-
-## Scientific document relocation (stage 6.5)
-
-The resolver now permits the seven exact document destinations listed in `DOCUMENT_TARGETS`, in addition to the original 27 source relocations. The document digests come from pre-relocation revision `9fece3e089cede110acf19c5f599f10819b03f0f`; the two already protected document digests match the unchanged 78-file inventory. Unregistered documents must retain their original path and digest. `stage_sources()` still copies exactly 27 Python sources and no documents. Data, results, notebooks and historical source bytes remain unchanged. Current protocol and research report paths are listed in the [file map](FILE_MAP.md). Older sections describe their respective checkpoints. Historical notebook references and output paths are retained; use the appropriate historical checkout in an isolated workspace. CPU/GPU acceptance of stage 6.5 remains pending. The stage 6.4.6 CI passed at `9fece3e`.

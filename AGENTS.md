@@ -57,7 +57,9 @@ Current directories:
 - `docs/`: repository navigation, scientific protocols and research reports.
 - `tests/`: automated tests.
 
-Follow the current repository structure until an approved migration changes it.
+The package is under `src/rubq_answer_form_check/`. Use `pipeline/replay_v2.py` and `pipeline/run_gpu.py` through the package entry points or compatibility wrappers in `src/`. The frozen research modules retain historical flat imports; verified staging is intentional, not a general public API.
+
+Preserve the original bytes of frozen files, including line endings. Use `tests/artifact_relocations.json` for approved moves and retain `tests/frozen_sha256.json` unchanged. Do not bypass the resolver or normalize the protected protocol file. Follow the current repository structure until an approved migration changes it.
 
 Classify components by their documented roles:
 
@@ -100,7 +102,7 @@ For new notebooks:
 - Distinguish measured results from interpretations and limitations.
 - Avoid decorative banners, redundant output and excessive infrastructure code.
 
-Preserve completed experimental notebooks and their original outputs.
+Preserve completed experimental notebooks and their original outputs. Nine historical notebooks clone an unpinned repository and depend on the old layout; use a disposable historical copy and select an appropriate revision. Do not silently update those notebooks or treat a compatible layout as proof of exact historical reproducibility.
 
 ## 8. Experiment execution
 
@@ -172,7 +174,7 @@ Before completing a change:
 - Run relevant existing tests.
 - Check affected frozen artifacts against their recorded checksums.
 - Verify required data schemas and UID alignment.
-- Compare reproduced metrics with reference results using an explicitly justified tolerance.
+- Require byte-for-byte equality for official v2 replay. For new experiments, define acceptance criteria and any numerical tolerance before comparison. Match verification effort to the affected workflow: documentation-only changes need path and integrity checks, not repeated model inference.
 - Report failed tests and unresolved discrepancies.
 - State which checks could not be performed.
 

@@ -2,7 +2,7 @@
 
 This document preserves the detailed narrative of the early experiments and the transition to the current strict v2 evaluation. Paths in inline code are relative to the repository root. Historical numbers describe the corresponding experiment, not current primary estimates.
 
-Source snapshot: [README at 75215da](https://github.com/EgorCOStylev/rubq-answer-form-check/blob/75215daeca2c7001ea16db50f2b0eb5dee63b8df/README.md), 8 December 2026. The [analysis plan](../docs/protocol/analysis_plan.md) and its dated amendments remain authoritative.
+Source snapshot: [README at 75215da](https://github.com/EgorCOStylev/rubq-answer-form-check/blob/75215daeca2c7001ea16db50f2b0eb5dee63b8df/README.md), 8 December 2026. The [analysis plan](protocol/analysis_plan.md) and its dated amendments remain authoritative.
 
 ## Stage overview
 
@@ -182,3 +182,7 @@ On 6 December 2026 the official recount used strict v2 labels for all 1,920 ques
 On 7 December a fresh blind validation compared v1, v2 strict and v2 soft against 98 defined manual labels from 100 previously unused questions. Strict v2 disagreed on 6/98, with 0/55 false accepts and 6/43 false rejects. The primary validation uses this fresh sample. See [matching history](../docs/protocol/match_192.md), [v2 results](../docs/research/main_results_v2.md) and [validation outputs](../results/blind_100/).
 
 See the [current README](../README.md) for current results and the [reproducibility guide](REPRODUCIBILITY.md) for execution instructions.
+
+## Engineering reorganization (December 2026)
+
+After the official recount and blind validation, the repository was reorganized without changing the original research modules, scientific documents, data, results or notebooks. CPU integrity checks, exact CPU replay and isolated GPU generation/NLI were introduced. The source package and explicit relocation map preserve historical code bytes and flat-import execution. The [engineering checkpoint](REPRODUCIBILITY.md#engineering-verification) records verification evidence and limitations. This is an engineering change, not an additional scientific experiment. Historical notebooks are retained; their modernization is deferred.

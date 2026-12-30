@@ -1,6 +1,6 @@
 # File map
 
-Current research file locations grouped by stage, followed by historical engineering checkpoints. Paths are relative to the repository root. For the reading order and the results see the [README](../README.md). Status and dependency notes follow the stage inventory.
+Current research file locations grouped by stage, followed by component roles and current infrastructure. Paths are relative to the repository root. For the reading order and the results see the [README](../README.md). Status and dependency notes follow the stage inventory.
 
 ## Analysis plan
 
@@ -216,73 +216,23 @@ The dependency table uses historical source names. Current paths are recorded in
 - The figure referenced by `src/main_results.md` is available at [results/main/auroc_vs_K.png](../results/main/auroc_vs_K.png). The historical relative link is not changed here.
 - `results/sc_strict.json` is a possible output of a historical mode, not a required stored artifact.
 
-Before any migration, check consumers, record the intended path changes and validate behavior against the original revision.
+All 27 research sources and seven scientific documents have registered relocations. Future moves require the same consumer and integrity checks.
 
-## Standalone CPU replay
-
-| File | Role |
-|---|---|
-| `src/rubq_answer_form_check/pipeline/replay_v2.py` | Replay orchestration using frozen v2 computations; external output only |
-| `requirements-replay.txt` | Package versions observed in the successful control run |
-| `tests/test_replay_v2.py` | Output isolation and exact comparison checks |
-
-The entry point depends on the existing `main_signals`, `main_params`, `match`, `match_192`, `metrics` and `sp_common` modules. Stage 6.2 stages hash-verified copies of the original research modules for flat imports; no original paths are moved.
-
-## Isolated GPU workflow
+## Current execution infrastructure
 
 | File | Role |
 |---|---|
-| `src/rubq_answer_form_check/pipeline/run_gpu.py` | External run orchestration, source/model pins, resume checks and provenance; no inference algorithms changed |
-| `requirements-gpu.txt` | Direct dependency versions observed in the Kaggle T4 smoke run; platform PyTorch is separate |
-| `tests/test_run_gpu.py` | CPU-only guard, checkpoint and mocked orchestration checks |
-
-The entry point copies the existing `main_generate.py`, `run_nli.py`, `sp_generate.py`, `sp_common.py`, `gen_utils.py`, `match.py` and `nli_core.py` plus `data/generations.jsonl` into the external run. Its reference hashes and relative paths must be reviewed during an approved migration. It does not write new data to the repository or alter official outputs. Permanent CLI acceptance passed on Kaggle T4 on 29 December 2026 (UTC), including time-budget exits, resume and no-op reuse. Full-scale inference remains untested. See [reproducibility](REPRODUCIBILITY.md) for the pre-migration checkpoint.
-
-## Controlled source relocation (stage 6.2)
-
-| File | Role |
-|---|---|
-| `src/rubq_answer_form_check/pipeline/artifact_paths.py` | Validates explicit source relocations against the original 27 source digests and the unchanged frozen inventory; stages flat source imports for CPU replay |
-| `tests/artifact_relocations.json` | Versioned approved old-to-new path mapping, initially empty |
-| `tests/test_artifact_paths.py` | CPU tests for valid and invalid mappings, preserved digests, staged imports and GPU source copying |
-
-CPU Integrity, CPU Replay and GPU Full use the same path resolver. No research file has been moved in this change. Data, results, historical notebook and documentation paths remain fixed. See [reproducibility](REPRODUCIBILITY.md) for scope and acceptance requirements.
-
-## Package entry points (stage 6.3)
-
-| File | Role |
-|---|---|
-| `pyproject.toml` | Editable installation metadata, no automatic experiment dependencies |
-| `src/rubq_answer_form_check/__init__.py`, `src/rubq_answer_form_check/pipeline/__init__.py` | Package markers |
+| `src/rubq_answer_form_check/pipeline/artifact_paths.py` | Validates the relocation map and frozen digests; stages the 27 research sources for legacy flat imports |
+| `tests/artifact_relocations.json` | Explicit mapping of 27 source files and seven scientific documents |
+| `src/rubq_answer_form_check/pipeline/replay_v2.py` | Exact official v2 CPU replay, external output only |
+| `src/rubq_answer_form_check/pipeline/run_gpu.py` | Isolated generation and NLI, model pins, resume checks and provenance |
 | `src/replay_v2.py`, `src/run_gpu.py` | Compatibility CLI wrappers |
-| `tests/test_package_entrypoints.py` | CLI parity, package imports and lightweight import checks |
+| `pyproject.toml` | Editable package metadata |
+| `conftest.py` | Temporary verified flat sources for historical tests |
+| `requirements-replay.txt`, `requirements-gpu.txt` | Separate execution dependencies |
+| `tests/test_artifact_paths.py`, `tests/test_package_entrypoints.py` | Relocation and CLI compatibility checks |
+| `tests/test_replay_v2.py`, `tests/test_run_gpu.py` | Replay and GPU guard/orchestration checks |
+| `tests/test_*_package.py` | Package relocation, staged imports and deterministic helper probes |
+| `.gitattributes` | Preserves the original protocol line endings |
 
-Only infrastructure is moved. The 27 original research modules and all protected paths retain their existing layout at this stage.
-
-## Matching relocation (stage 6.4.1)
-
-The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` now resolve via `tests/artifact_relocations.json` to `src/rubq_answer_form_check/matching/` with unchanged source bytes. Historical references above retain their original meaning. The root `conftest.py` stages verified research sources for legacy unit tests. `tests/test_matching_package.py` checks direct package imports and legacy staging. The sensitivity module `match_robust.py` still uses a flat import and is executed via legacy staging; it is not a standalone public package API.
-
-## Generation relocation (stage 6.4.2)
-
-`gen_utils.py`, `main_generate.py` and `sp_generate.py` are stored in `src/rubq_answer_form_check/generation/` with unchanged bytes. Their original paths resolve through the relocation map. `gen_utils` supports direct package imports; the inference scripts retain flat imports and execute through the staged GPU workspace. `tests/test_generation_package.py` verifies the helper and actual GPU source copying without model loading.
-
-## Confidence signals and NLI relocation (stage 6.4.3)
-
-`signals.py`, `main_signals.py`, `nli_core.py`, `run_nli.py` and `run_sc.py` are stored in `src/rubq_answer_form_check/signals/` with unchanged bytes. Their original paths resolve through the relocation map. The legacy flat imports are preserved through verified staging for CPU replay, tests and GPU inference. `analyze_nli.py` remains in `src/` for the evaluation block because it summarizes and compares stored NLI results. No standalone public signal API is introduced. `tests/test_signals_package.py` checks staged imports and the GPU NLI source copies.
-
-## Evaluation relocation (stage 6.4.4)
-
-`metrics.py`, `main_results.py`, `analyze_nli.py`, `sp_metrics.py` and `stability_k9.py` are stored in `src/rubq_answer_form_check/evaluation/` with unchanged bytes. The relocation map and verified flat staging preserve their historical imports. `tests/test_evaluation_package.py` checks staged module origins and small deterministic calculations. Historical output paths and statistical protocols remain unchanged.
-
-## Parameters and data preparation relocation (stage 6.4.5)
-
-`main_params.py` is stored in `src/rubq_answer_form_check/configs/` and `sp_common.py` in `src/rubq_answer_form_check/shared/`; the latter retains its mixed sampling, loading and matching dependencies. `step1_data.py` and `freeze_subsets.py` are stored in `src/rubq_answer_form_check/data_preparation/`. All four retain their original bytes. The verified flat staging mechanism preserves the historical import names. `tests/test_parameters_data_package.py` checks these relocations and read-only parameter and data helper contracts. No frozen subsets are regenerated.
-
-## Auxiliary research scripts relocation (stage 6.4.6)
-
-The remaining seven research scripts are relocated without source edits: `check_calculator.py` and `sp_check_eos.py` to `generation/`; `main_check.py` and `main_checks.py` to `evaluation/`; `manual_check_table.py` and `manual_check_table_192.py` to `matching/`; `sp_select.py` to `data_preparation/`. All 27 frozen research sources now have registered relocations. The two CLI wrappers and historical matching test remain in `src/`. These historical scripts are not public package APIs. `tests/test_auxiliary_package.py` checks all relocations and a read-only staged smoke test.
-
-## Scientific document relocation (stage 6.5)
-
-The seven scientific Markdown files now reside in `docs/protocol/` and `docs/research/`, with all original bytes preserved. The relocation map includes 27 source files and seven documents. Only Python sources are staged for legacy execution. Historical file references inside frozen documents, code and notebooks are intentionally unchanged. The historical figure reference in `docs/research/main_results.md` is resolved for readers by the [original figure](../results/main/auroc_vs_K.png). See the [protocol](protocol/analysis_plan.md), [matching specification](protocol/match_192.md), and [official recount](research/main_results_v2.md).
+The package subdirectories are `matching`, `generation`, `signals`, `evaluation`, `configs`, `shared`, `data_preparation` and `pipeline`. The original research code is unchanged; most research scripts retain flat imports and are not standalone public APIs. Use the documented CLI or an isolated historical checkout. The GPU runner produces new inference artifacts, not new evaluation metrics. See the [reproducibility guide](REPRODUCIBILITY.md) for commands, acceptance evidence and limits.
