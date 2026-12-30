@@ -134,6 +134,22 @@ The CPU report outputs were compared byte for byte with the original five publis
 
 During file migration, preserve historical manifests and their original path semantics, carry forward frozen content digests rather than recalculating a baseline from edited files, and review hard-coded path and hash dependencies in both CLI entry points. Run CPU integrity checks after each logical move; require exact CPU replay before accepting changes affecting its paths or dependencies. Re-run GPU smoke acceptance when inference orchestration or its path contracts change. Do not start a full GPU run solely for migration.
 
+## Controlled source relocation (stage 6.2)
+
+The [historical checksum inventory](../tests/frozen_sha256.json) is unchanged and its own digest is verified before resolving any move. [artifact_paths.py](../src/artifact_paths.py) also retains the 27 source digests from the accepted CPU replay at `0157d1d394bd4e82d27add01b127dbae4b30b0d4`. The [relocation map](../tests/artifact_relocations.json) starts empty. It is an explicit versioned mapping of historical source paths to approved new repository-relative paths. Only those 27 Python files may be registered at this stage, and their filenames must remain unchanged within `src/rubq_answer_form_check/`. Data, results, notebooks and historical documentation retain their original paths.
+
+For example, after an approved move of `src/match.py`:
+
+```json
+{"version": 1, "relocations": {"src/match.py": "src/rubq_answer_form_check/matching/match.py"}}
+```
+
+This is an example, not an actual registered relocation. Never update historical digests to accommodate changed content. Missing files, conflicting old and new locations, unregistered moves, invalid targets, symlinks, duplicate JSON keys and byte mismatches are rejected. The complete map is validated before use; no basename search or fallback to a different file is performed.
+
+CPU Integrity verifies the original 78 protected artifacts and all 27 research source digests. CPU Replay verifies and copies the original source bytes into an external temporary directory for the legacy flat imports; the numerical functions and official data paths are unchanged. GPU Full resolves the same registered source locations before copying its seven required modules into the existing external run layout. Both CLI manifests record the relocation-map and resolver digests. The changed runner and checkpoint configuration deliberately do not resume runs created with the earlier runner revision; finish those runs using the original checkout and environment.
+
+The resolver is not a general package import mechanism. Existing direct research-script invocations and historical notebook paths are unchanged while the map is empty. Migration of real files requires separate import, notebook and CLI compatibility checks. The new path mechanism has CPU unit and mocked orchestration coverage; separate exact CPU replay and manual GPU acceptance are required before treating the candidate as accepted. No full-scale GPU run is required for this step.
+
 ## Historical execution order
 
 All generation runs on Kaggle (GPU T4, Internet on) and must be started with **Save & Run All (Commit)**. An interactive session stops with the browser, and a stopped commit run loses its outputs. The analysis of the main run (steps 8 and 9) needs no GPU. Run step 8 before step 9: the plan requires the checks before any AUROC.

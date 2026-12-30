@@ -6,6 +6,10 @@ from itertools import combinations
 from pathlib import Path
 
 import pytest
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from artifact_paths import load_relocations, resolve_artifact, verified_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,9 +35,18 @@ def check_hash(path, expected):
 SNAPSHOT = read_json("tests/frozen_sha256.json")["sha256"]
 
 
+@pytest.fixture(scope="module")
+def relocations():
+    return load_relocations(ROOT)
+
+
 @pytest.mark.parametrize("path", sorted(SNAPSHOT))
-def test_frozen_bytes(path):
-    check_hash(ROOT / path, SNAPSHOT[path])
+def test_frozen_bytes(path, relocations):
+    check_hash(resolve_artifact(ROOT, path, relocations), SNAPSHOT[path])
+
+
+def test_research_source_bytes():
+    assert len(verified_sources(ROOT, load_relocations(ROOT))) == 27
 
 
 def test_published_manifests():

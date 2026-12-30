@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager
+from artifact_paths import RELOCATION_MAP, load_relocations, resolve_artifact
 
 REPO = Path(__file__).resolve().parents[1]
 RUBQ_SHA = 'fade3eae6a4807c35b19cfce20dfa805fc8c0cdf'
@@ -127,10 +128,11 @@ def run_lock(path):
 def verify_repo(repo):
     verify_hash(repo / "tests/frozen_sha256.json", FROZEN_MANIFEST_HASH)
     frozen = read_json(repo / "tests/frozen_sha256.json")["sha256"]
+    relocations = load_relocations(repo)
     for name, digest in frozen.items():
-        verify_hash(repo / name, digest)
+        verify_hash(resolve_artifact(repo, name, relocations), digest)
     for name, digest in SOURCE_HASHES.items():
-        verify_hash(repo / "src" / name, digest)
+        verify_hash(resolve_artifact(repo, "src/" + name, relocations), digest)
     return frozen
 
 
@@ -175,8 +177,9 @@ def prepare(run, repo, config, frozen, pip_freeze):
         (run / "data/main").mkdir(parents=True)
         (run / "results").mkdir()
         (run / "logs").mkdir()
+        relocations = load_relocations(repo)
         for name in SOURCE_HASHES:
-            shutil.copyfile(repo / "src" / name, run / "src" / name)
+            shutil.copyfile(resolve_artifact(repo, "src/" + name, relocations), run / "src" / name)
         shutil.copyfile(repo / "data/generations.jsonl", run / "data/generations.jsonl")
         (run / "launch_pinned.py").write_text(ADAPTER, encoding="utf-8")
         (run / "pip-freeze.txt").write_bytes(pip_freeze)
@@ -318,6 +321,8 @@ def execute(args):
     config = dict(rubq_reference_revision=RUBQ_SHA, rubq_sha256=RUBQ_HASH,
                   model_revisions=MODEL_REVISIONS, historical_model_revisions_known=False,
                   source_sha256=SOURCE_HASHES, wrapper_sha256=sha(Path(__file__)),
+                  relocation_map_sha256=sha(repo / RELOCATION_MAP),
+                  path_resolver_sha256=sha(repo / "src/artifact_paths.py"),
                   prompt_reference_sha256=frozen["data/generations.jsonl"],
                   limit=args.limit, uids=list(expected), sample=SAMPLE, environment=env_info,
                   pip_freeze_sha256=hashlib.sha256(pip_freeze).hexdigest(),

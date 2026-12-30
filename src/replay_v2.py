@@ -9,12 +9,15 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+from artifact_paths import (SOURCE_HASHES, RELOCATION_MAP, load_relocations,
+                            resolve_artifact, stage_sources)
 from datetime import datetime, timezone
 
 REPO = Path(__file__).resolve().parents[1]
 RUBQ_SHA = 'fade3eae6a4807c35b19cfce20dfa805fc8c0cdf'
 REFERENCE = REPO / 'results/main_v2'
-EXPECTED_FILES = {'src/analyze_nli.py': '2d243de39e58f6e33d49657277652062397ecb713a9d23e5fd477db250522a0a', 'src/check_calculator.py': 'd719c1356b36b172bc6ebb013593f9e4997341d84558b596d31824ac14a35807', 'src/freeze_subsets.py': '883cf7355f8dfb3cf557ce8d052110afd9be68e39c58840871b1d7c391935da6', 'src/gen_utils.py': 'e766074c80124325930a556922d2f7f4ef6e50fa46f878f604101362b4b951c7', 'src/main_check.py': '952c3346903b53e872e425ecc4c16b0c8fada8f2912da90bf19cea01e9ebd990', 'src/main_checks.py': '732172167d21e2167d72aeae1d23f910e438e75c8cfd3b475301ad27f51dde59', 'src/main_generate.py': '0c89755721d2c6bfcd0ee83651d00374903a32db39120811a80835e71ff63c30', 'src/main_params.py': '30629b55191d9da88c3ff11f6ebfba9a235213cbf2c62bf80832a91efc0f462e', 'src/main_results.py': '8af06b58b23926b8ff41a93434ce7405648a7ab57f6e14b41113a1fd63d5c219', 'src/main_signals.py': '961c94e3e4a7d2727f2eb6527a77b0787d2d59a154a47031d284945b3cd17c2b', 'src/manual_check_table.py': '934163cb4e14eddc665351016478566b7ade2e2a542bea04457713a0e9682440', 'src/manual_check_table_192.py': '2d6bbf26ed70bf312a6ba16ac4d35fea2ff8fb12de507f49fcb9931123ee616a', 'src/match.py': 'e1364df23d1ceb5d21ed9eca318d652e0ce5a2da40e95aacd96ddc353b473897', 'src/match_192.py': 'ea82378d2ac866b1211ada38034fc178d7f165957a677a029c763f53428413a7', 'src/match_robust.py': 'aed8b499b6ef20f5ab820c599ff058d4aaf674299d8b92411790d0a69f5f2b89', 'src/metrics.py': 'd1fac73f5d47405dc4643150fb8edd8017519375b913b90e8a6431f236ce04c4', 'src/nli_core.py': '931df5af7a794aedbf195f23ef8cd7fdb8d64952c1cd7f6dbc5dc69dc0ce712c', 'src/run_nli.py': '93202f1363b3e0b39d4df66ea955c4f77c51957a7d0ad385f42d82dfe02b7ea8', 'src/run_sc.py': '39326b64c2694ae3e2f91f827f62b0c734ffed446ead09fbb931456eb1e8114a', 'src/signals.py': '49b7467280842898a3b522b5ba8bee8ff692ce578818c97bf61f0642a0218da5', 'src/sp_check_eos.py': '0645959c1420ecdd028466c19c0ff4972db4399893d616537c842584c562b620', 'src/sp_common.py': 'ca7a53b288f0490e2072e4a12c0b1402c17248f69ca11376679d0aa1ff192f06', 'src/sp_generate.py': '448fc25f3250ac514133435232e1997320ed3506cb1a6fc7271ae60014e5b640', 'src/sp_metrics.py': 'b768d4cfe01ed53354a1f1c8ead3bf55bc8c060ec0596c821a5678d4049875f9', 'src/sp_select.py': 'ad9cc7678ee319f7a06087836f0c7dd92c8c850d16c0556923a811af016fbb6b', 'src/stability_k9.py': 'c42dea8c0fbc82db5ddc0bcfcad301dfee4a6c338d5bce45ad878f169099e723', 'src/step1_data.py': '56f384de4a90bcee7fec23471147b7f6252c681d9a643fa1184beeffd77ca47d', 'notebooks/step_main_results_v2.ipynb': '90a6636a2f543f448ed06764206c72ff2a30950dab4e4ac45669d8160e7c9298', 'results/main_v2/manifest.json': '97455204bc5897361af74598ed9ddec38bffec8f843434611cfaa0cfe1202ce4'}
+EXPECTED_FILES = {**SOURCE_HASHES, 'notebooks/step_main_results_v2.ipynb': '90a6636a2f543f448ed06764206c72ff2a30950dab4e4ac45669d8160e7c9298', 'results/main_v2/manifest.json': '97455204bc5897361af74598ed9ddec38bffec8f843434611cfaa0cfe1202ce4'}
 OUTPUTS = ['labels_match192_main.jsonl', 'h3.json', 'secondary.json', 'cost_axis.json', 'sensitivity.json']
 
 
@@ -51,8 +54,9 @@ def preflight(data):
     actual = {k: md.version(k) for k in pins}
     if actual != pins:
         raise RuntimeError(f'Package mismatch: {actual}')
+    relocations = load_relocations(REPO)
     for name, digest in EXPECTED_FILES.items():
-        require_hash(REPO / name, digest)
+        require_hash(resolve_artifact(REPO, name, relocations), digest)
     ref = json.loads((REFERENCE / 'manifest.json').read_text())
     if ref['rubq_sha'] != RUBQ_SHA or ref['status'] != 'completed':
         raise ValueError('Unexpected official manifest')
@@ -64,11 +68,11 @@ def preflight(data):
     return ref
 
 
-def replay(DATA, OUT, repo_sha):
+def replay(DATA, OUT, repo_sha, source_dir):
     os.chdir(REPO)
     os.environ['RUBQ_JSON'] = str(DATA)
     import sys, json, time
-    sys.path.insert(0, 'src')
+    sys.path.insert(0, str(source_dir))
 
     import numpy as np
     import main_params as P
@@ -77,6 +81,11 @@ def replay(DATA, OUT, repo_sha):
     from match_192 import correct_v2
     from metrics import correct
     from sp_common import load_jsonl, load_rubq
+
+    for name in ('main_params', 'main_signals', 'match', 'match_192', 'metrics',
+                 'sp_common', 'signals', 'nli_core'):
+        if Path(sys.modules[name].__file__).resolve().parent != source_dir.resolve():
+            raise RuntimeError(f'Unexpected module origin: {name}')
 
     rows = load_jsonl('data/main/generations_main.jsonl')
     rubq = load_rubq()
@@ -91,6 +100,8 @@ def replay(DATA, OUT, repo_sha):
     inputs = ['data/main/generations_main.jsonl', 'results/main/nli_qa.jsonl', os.environ['RUBQ_JSON']]
     manifest = dict(repo_sha=repo_sha, rubq_sha=RUBQ_SHA, started_utc=datetime.now(timezone.utc).isoformat(), python=sys.version, packages={x: md.version(x) for x in ['numpy','scipy','scikit-learn','pymorphy3','pymorphy3-dicts-ru']}, inputs={x:sha256(x) for x in inputs}, n=len(rows), bootstrap=dict(B=P.BOOT_B, seed=P.BOOT_SEED, margin=P.MARGIN), status='started')
     manifest['entrypoint_sha256'] = sha256(Path(__file__))
+    manifest['relocation_map_sha256'] = sha256(REPO / RELOCATION_MAP)
+    manifest['path_resolver_sha256'] = sha256(REPO / 'src/artifact_paths.py')
     manifest['requirements_sha256'] = sha256(REPO / 'requirements-replay.txt')
     manifest['repo_dirty'] = bool(subprocess.check_output(['git', '-C', str(REPO), 'status', '--porcelain'], text=True).strip())
     (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -228,7 +239,11 @@ def main():
     for name in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[name] = '1'
     output.mkdir(parents=True, exist_ok=False)
-    return replay(data, output, repo_sha)
+    # Preserve the original flat import layout without editing frozen modules.
+    with tempfile.TemporaryDirectory(prefix="rubq-replay-src-", dir=output.parent) as temp:
+        source_dir = Path(temp)
+        stage_sources(REPO, source_dir)
+        return replay(data, output, repo_sha, source_dir)
 
 
 if __name__ == '__main__':
