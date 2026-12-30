@@ -10,8 +10,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-import artifact_paths as paths
-import run_gpu as gpu
+from rubq_answer_form_check.pipeline import artifact_paths as paths
+from rubq_answer_form_check.pipeline import run_gpu as gpu
 
 ORIGINAL = "src/match.py"
 TARGET = "src/rubq_answer_form_check/matching/match.py"

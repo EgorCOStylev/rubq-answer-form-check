@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rubq-answer-form-check"
+version = "0.1.0"
+description = "Research infrastructure for LLM confidence estimation on Russian QA"
+requires-python = ">=3.13"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["rubq_answer_form_check*"]
+namespaces = false

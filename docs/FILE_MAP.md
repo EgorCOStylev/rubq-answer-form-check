@@ -220,7 +220,7 @@ Before any migration, check consumers, record the intended path changes and vali
 
 | File | Role |
 |---|---|
-| `src/replay_v2.py` | Replay orchestration using frozen v2 computations; external output only |
+| `src/rubq_answer_form_check/pipeline/replay_v2.py` | Replay orchestration using frozen v2 computations; external output only |
 | `requirements-replay.txt` | Package versions observed in the successful control run |
 | `tests/test_replay_v2.py` | Output isolation and exact comparison checks |
 
@@ -230,7 +230,7 @@ The entry point depends on the existing `main_signals`, `main_params`, `match`, 
 
 | File | Role |
 |---|---|
-| `src/run_gpu.py` | External run orchestration, source/model pins, resume checks and provenance; no inference algorithms changed |
+| `src/rubq_answer_form_check/pipeline/run_gpu.py` | External run orchestration, source/model pins, resume checks and provenance; no inference algorithms changed |
 | `requirements-gpu.txt` | Direct dependency versions observed in the Kaggle T4 smoke run; platform PyTorch is separate |
 | `tests/test_run_gpu.py` | CPU-only guard, checkpoint and mocked orchestration checks |
 
@@ -240,8 +240,19 @@ The entry point copies the existing `main_generate.py`, `run_nli.py`, `sp_genera
 
 | File | Role |
 |---|---|
-| `src/artifact_paths.py` | Validates explicit source relocations against the original 27 source digests and the unchanged frozen inventory; stages flat source imports for CPU replay |
+| `src/rubq_answer_form_check/pipeline/artifact_paths.py` | Validates explicit source relocations against the original 27 source digests and the unchanged frozen inventory; stages flat source imports for CPU replay |
 | `tests/artifact_relocations.json` | Versioned approved old-to-new path mapping, initially empty |
 | `tests/test_artifact_paths.py` | CPU tests for valid and invalid mappings, preserved digests, staged imports and GPU source copying |
 
 CPU Integrity, CPU Replay and GPU Full use the same path resolver. No research file has been moved in this change. Data, results, historical notebook and documentation paths remain fixed. See [reproducibility](REPRODUCIBILITY.md) for scope and acceptance requirements.
+
+## Package entry points (stage 6.3)
+
+| File | Role |
+|---|---|
+| `pyproject.toml` | Editable installation metadata, no automatic experiment dependencies |
+| `src/rubq_answer_form_check/__init__.py`, `src/rubq_answer_form_check/pipeline/__init__.py` | Package markers |
+| `src/replay_v2.py`, `src/run_gpu.py` | Compatibility CLI wrappers |
+| `tests/test_package_entrypoints.py` | CLI parity, package imports and lightweight import checks |
+
+Only infrastructure is moved. The 27 original research modules and all protected paths retain their existing layout at this stage.

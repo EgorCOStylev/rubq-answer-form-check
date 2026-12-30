@@ -136,7 +136,7 @@ During file migration, preserve historical manifests and their original path sem
 
 ## Controlled source relocation (stage 6.2)
 
-The [historical checksum inventory](../tests/frozen_sha256.json) is unchanged and its own digest is verified before resolving any move. [artifact_paths.py](../src/artifact_paths.py) also retains the 27 source digests from the accepted CPU replay at `0157d1d394bd4e82d27add01b127dbae4b30b0d4`. The [relocation map](../tests/artifact_relocations.json) starts empty. It is an explicit versioned mapping of historical source paths to approved new repository-relative paths. Only those 27 Python files may be registered at this stage, and their filenames must remain unchanged within `src/rubq_answer_form_check/`. Data, results, notebooks and historical documentation retain their original paths.
+The [historical checksum inventory](../tests/frozen_sha256.json) is unchanged and its own digest is verified before resolving any move. [artifact_paths.py](../src/rubq_answer_form_check/pipeline/artifact_paths.py) also retains the 27 source digests from the accepted CPU replay at `0157d1d394bd4e82d27add01b127dbae4b30b0d4`. The [relocation map](../tests/artifact_relocations.json) starts empty. It is an explicit versioned mapping of historical source paths to approved new repository-relative paths. Only those 27 Python files may be registered at this stage, and their filenames must remain unchanged within `src/rubq_answer_form_check/`. Data, results, notebooks and historical documentation retain their original paths.
 
 For example, after an approved move of `src/match.py`:
 
@@ -168,3 +168,15 @@ All generation runs on Kaggle (GPU T4, Internet on) and must be started with **S
 These instructions describe historical workflows. Run them only in disposable copies, preferably using the appropriate historical revision. Several scripts write directly into tracked data and result paths. The earlier matching-development notebooks are retained in [notebooks](../notebooks/) and must not be used to overwrite original manual annotations.
 
 For details of the earlier results see [experiment history](EXPERIMENT_HISTORY.md).
+
+## Package entry points (stage 6.3)
+
+Install the project in editable mode from the repository root, after selecting the appropriate requirements file:
+
+```bash
+python -m pip install --no-deps -e .
+python -m rubq_answer_form_check.pipeline.replay_v2 --help
+python -m rubq_answer_form_check.pipeline.run_gpu --help
+```
+
+The original commands `python src/replay_v2.py` and `python src/run_gpu.py` remain supported. Both interfaces use the same implementations. The package still requires its checkout and protected artifacts; a standalone wheel deployment is not supported. No model or dataset is downloaded on import. The CPU CI installs the package and checks both module entry points outside the checkout. Research modules remain unchanged in their original locations. The source path resolver is now in the pipeline package; provenance records its actual implementation hash. Resume an existing GPU run on its original revision and environment, because its wrapper hash and checkout provenance are part of the compatibility check. Stage 6.3 GPU and exact replay acceptance are pending.

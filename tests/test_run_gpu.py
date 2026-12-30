@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import run_gpu as gpu
+from rubq_answer_form_check.pipeline import run_gpu as gpu
 
 
 def append(path, record):

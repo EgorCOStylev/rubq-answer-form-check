@@ -1,4 +1,3 @@
-import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,9 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-spec = importlib.util.spec_from_file_location('replay_v2', Path(__file__).resolve().parents[1] / 'src/replay_v2.py')
-replay = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(replay)
+from rubq_answer_form_check.pipeline import replay_v2 as replay
 
 
 class ReplayChecks(unittest.TestCase):

@@ -9,7 +9,7 @@ import pytest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from artifact_paths import load_relocations, resolve_artifact, verified_sources
+from rubq_answer_form_check.pipeline.artifact_paths import load_relocations, resolve_artifact, verified_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
