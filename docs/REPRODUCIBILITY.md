@@ -194,3 +194,7 @@ The three generation modules are relocated without source edits. The GPU runner 
 ## Confidence signals and NLI relocation (stage 6.4.3)
 
 Five confidence signal and NLI modules are relocated without source edits. CPU replay and legacy tests use the verified flat source stage; GPU inference copies the original NLI sources through the same resolver. The historical imports remain unchanged, so direct imports of the frozen signal modules from the package are not supported as a public API. Generation relocation CPU/GPU acceptance passed in Kaggle and CI passed at `4b5b4c9`. Confidence signals and NLI relocation acceptance remains pending. Historical notebook execution policy is unchanged.
+
+## Evaluation relocation (stage 6.4.4)
+
+Five evaluation modules are relocated without source edits. CPU replay and tests retain the verified flat import environment. These modules are not standalone public package APIs; do not execute historical result writers against the official output directories during verification. Confidence signals and NLI relocation CI passed at `ae81153`. Evaluation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.

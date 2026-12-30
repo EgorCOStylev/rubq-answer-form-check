@@ -268,3 +268,7 @@ The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` 
 ## Confidence signals and NLI relocation (stage 6.4.3)
 
 `signals.py`, `main_signals.py`, `nli_core.py`, `run_nli.py` and `run_sc.py` are stored in `src/rubq_answer_form_check/signals/` with unchanged bytes. Their original paths resolve through the relocation map. The legacy flat imports are preserved through verified staging for CPU replay, tests and GPU inference. `analyze_nli.py` remains in `src/` for the evaluation block because it summarizes and compares stored NLI results. No standalone public signal API is introduced. `tests/test_signals_package.py` checks staged imports and the GPU NLI source copies.
+
+## Evaluation relocation (stage 6.4.4)
+
+`metrics.py`, `main_results.py`, `analyze_nli.py`, `sp_metrics.py` and `stability_k9.py` are stored in `src/rubq_answer_form_check/evaluation/` with unchanged bytes. The relocation map and verified flat staging preserve their historical imports. `tests/test_evaluation_package.py` checks staged module origins and small deterministic calculations. Historical output paths and statistical protocols remain unchanged.
