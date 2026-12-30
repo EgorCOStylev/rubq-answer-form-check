@@ -264,3 +264,7 @@ The original paths `src/match.py`, `src/match_192.py` and `src/match_robust.py` 
 ## Generation relocation (stage 6.4.2)
 
 `gen_utils.py`, `main_generate.py` and `sp_generate.py` are stored in `src/rubq_answer_form_check/generation/` with unchanged bytes. Their original paths resolve through the relocation map. `gen_utils` supports direct package imports; the inference scripts retain flat imports and execute through the staged GPU workspace. `tests/test_generation_package.py` verifies the helper and actual GPU source copying without model loading.
+
+## Confidence signals and NLI relocation (stage 6.4.3)
+
+`signals.py`, `main_signals.py`, `nli_core.py`, `run_nli.py` and `run_sc.py` are stored in `src/rubq_answer_form_check/signals/` with unchanged bytes. Their original paths resolve through the relocation map. The legacy flat imports are preserved through verified staging for CPU replay, tests and GPU inference. `analyze_nli.py` remains in `src/` for the evaluation block because it summarizes and compares stored NLI results. No standalone public signal API is introduced. `tests/test_signals_package.py` checks staged imports and the GPU NLI source copies.

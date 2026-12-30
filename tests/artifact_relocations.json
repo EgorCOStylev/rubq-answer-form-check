@@ -6,6 +6,11 @@
     "src/match_robust.py": "src/rubq_answer_form_check/matching/match_robust.py",
     "src/gen_utils.py": "src/rubq_answer_form_check/generation/gen_utils.py",
     "src/main_generate.py": "src/rubq_answer_form_check/generation/main_generate.py",
-    "src/sp_generate.py": "src/rubq_answer_form_check/generation/sp_generate.py"
+    "src/sp_generate.py": "src/rubq_answer_form_check/generation/sp_generate.py",
+    "src/signals.py": "src/rubq_answer_form_check/signals/signals.py",
+    "src/main_signals.py": "src/rubq_answer_form_check/signals/main_signals.py",
+    "src/nli_core.py": "src/rubq_answer_form_check/signals/nli_core.py",
+    "src/run_nli.py": "src/rubq_answer_form_check/signals/run_nli.py",
+    "src/run_sc.py": "src/rubq_answer_form_check/signals/run_sc.py"
   }
 }

@@ -190,3 +190,7 @@ Historical notebooks and direct legacy script invocations that require the old f
 ## Generation relocation (stage 6.4.2)
 
 The three generation modules are relocated without source edits. The GPU runner stages the same verified flat source layout, preserving prompts, model pins, sampling and EOS handling. Only `gen_utils` is exposed for direct package use; the original inference scripts still require the staged environment. `sp_common.py` remains at its original path. Matching relocation acceptance passed in Kaggle and CI passed at `0b7103e`. Generation relocation CPU/GPU acceptance remains pending. Historical notebook execution policy is unchanged.
+
+## Confidence signals and NLI relocation (stage 6.4.3)
+
+Five confidence signal and NLI modules are relocated without source edits. CPU replay and legacy tests use the verified flat source stage; GPU inference copies the original NLI sources through the same resolver. The historical imports remain unchanged, so direct imports of the frozen signal modules from the package are not supported as a public API. Generation relocation CPU/GPU acceptance passed in Kaggle and CI passed at `4b5b4c9`. Confidence signals and NLI relocation acceptance remains pending. Historical notebook execution policy is unchanged.
